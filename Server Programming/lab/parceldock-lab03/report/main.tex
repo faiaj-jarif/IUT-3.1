@@ -1,0 +1,886 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Islamic University of Technology (IUT) Assignment Title Page 
+% LaTeX Template
+% Version 1.0 (13/11/23)
+%
+% This template has been modified from:
+% https://www.overleaf.com/latex/templates/uppsala-university-template/jvjprsfnzgbj
+%
+% Original author:
+% WikiBooks (http://en.wikibooks.org/wiki/LaTeX/Title_Creation)
+% Modified by Ishmam Tashdeed to fit IUT
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+
+\documentclass[12pt]{article}
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage{amsmath}
+\usepackage{lipsum}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[colorlinks = true,
+linkcolor = blue,
+urlcolor  = blue,
+citecolor = blue,
+anchorcolor = blue]{hyperref}
+\usepackage{listings}
+\setlength{\marginparwidth}{2cm}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+	backgroundcolor=\color{backcolour},   
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{magenta},
+	numberstyle=\tiny\color{codegray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breakatwhitespace=false,         
+	breaklines=true,                 
+	captionpos=b,                    
+	keepspaces=true,                 
+	numbers=left,                    
+	numbersep=5pt,                  
+	showspaces=false,                
+	showstringspaces=false,
+	showtabs=false,                  
+	tabsize=2
+}
+
+\lstset{style=mystyle}
+\graphicspath{ {./images/} }
+
+\begin{document}
+	
+	\begin{titlepage}
+		
+		\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+		
+		\center
+		
+		%----------------------------------------------------------------------------------------
+		%	HEADING SECTIONS
+		%----------------------------------------------------------------------------------------
+		
+		\textsc{\LARGE Islamic University of Technology}\\[1.5cm]
+		\includegraphics[scale=0.35]{iut_logo.png}\\[1cm]
+		\textsc{\Large Server Programming}\\[0.5cm]
+		\textsc{\large SWE 4538}\\[0.5cm]
+		
+		%----------------------------------------------------------------------------------------
+		%	TITLE SECTION
+		%----------------------------------------------------------------------------------------
+		
+		\HRule \\[0.4cm]
+		{ \huge \bfseries Lab 3}\\[0.4cm]
+		\large JWT Authentication and Authorization (ParcelDock)\\
+		\HRule \\[1.5cm]
+		
+		%----------------------------------------------------------------------------------------
+		%	AUTHOR SECTION
+		%----------------------------------------------------------------------------------------
+		
+		\begin{minipage}{0.4\textwidth}
+			\begin{centering} \large
+				\emph{Author:}\\
+				Mohammad Faiaj Jarif\\
+				230042152\\
+			\end{centering}
+		\end{minipage}\\[2cm]
+		
+		%----------------------------------------------------------------------------------------
+		%	DATE SECTION
+		%----------------------------------------------------------------------------------------
+		
+		{\large \today}\\[2cm]
+		
+		\vfill
+		
+	\end{titlepage}
+	
+	\pagenumbering{roman}
+	\tableofcontents
+	\newpage
+	\pagenumbering{arabic}
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	INTRODUCTION
+	%----------------------------------------------------------------------------------------
+	\section{Introduction}
+	
+	In this lab, we implemented authentication, role-based authorization, and record ownership for \textbf{ParcelDock}, a secure parcel tracking API built with \textbf{Python}, \textbf{FastAPI}, \textbf{SQLModel}, and \textbf{PostgreSQL}. Starting with a fresh project (\texttt{parceldock-lab03}) and a containerized PostgreSQL 16 database on port \texttt{5433}, we first completed the Common Teaching Guide to establish Argon2 password hashing, user registration, OAuth2 form-based login, signed JWT verification, and protected user identity resolution. We then completed the ParcelDock project tasks by adding the \texttt{Parcel} table and schemas, integrating two guided staff/student parcel routes, and implementing three independent endpoints for viewing individual parcels, editing parcel details, and updating parcel status.
+	
+	\subsection{Learning Outcomes}
+	
+	By the end of this lab, we should be able to:
+	
+	\begin{enumerate}
+		\item Hash passwords securely using Argon2 (\texttt{pwdlib}) and verify credentials during login.
+		\item Register users with a server-assigned default role and issue signed JSON Web Tokens (JWTs) using \texttt{PyJWT}.
+		\item Verify JWT signatures and expiration claims to resolve the authenticated caller from PostgreSQL.
+		\item Protect FastAPI routes using dependency injection (\texttt{Depends(get\_current\_user)}).
+		\item Distinguish authentication (\texttt{401}), role-based authorization (\texttt{403}), and record-level ownership (\texttt{403}), alongside \texttt{404}, \texttt{409}, and \texttt{422} responses.
+	\end{enumerate}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	COMMON GUIDE - PART A: THE BASICS
+	%----------------------------------------------------------------------------------------
+	\section{Common Guide -- Part A: The Basics}
+	
+	Before writing authentication logic, we established four core security concepts governing how an API identifies callers and enforces access control:
+	
+	\begin{itemize}
+		\item \textbf{Authentication:} Who is making the request?
+		\item \textbf{Authorization:} Is that user allowed to perform the requested operation?
+		\item \textbf{Role:} What privileges does the user hold (for ParcelDock, \texttt{student} or \texttt{staff})?
+		\item \textbf{Ownership:} Does a particular record belong to that specific user?
+	\end{itemize}
+	
+	A client can easily spoof identity if it sends a raw user ID in a request body or query parameter. Instead, the server must derive the caller's identity strictly from verified credentials (a signed JWT) and enforce both role and ownership checks because an authenticated user is not automatically authorized to view or modify every record.
+	
+	\bigskip
+	\bigskip
+	
+	%----------------------------------------------------------------------------------------
+	%	COMMON GUIDE - PART B: SET UP THE PROJECT
+	%----------------------------------------------------------------------------------------
+	\section{Common Guide -- Part B: Set Up the Project}
+	
+	\subsection{Task B1 -- Install Dependencies}
+	
+	We created the fresh \texttt{parceldock-lab03} project directory, initialized and activated a Python virtual environment, and installed all required dependencies specified in \texttt{requirements.txt}:
+	
+	\begin{lstlisting}[language=bash, caption=Creating the virtual environment and installing dependencies, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+	\end{lstlisting}
+	
+	The project's \texttt{requirements.txt} contains the FastAPI standard bundle, SQLModel, PostgreSQL driver, environment loader, Argon2 password hashing library, JWT library, form-data parser, and email validator:
+	
+	\begin{lstlisting}[caption=Project packages in requirements.txt, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+fastapi[standard]
+sqlmodel
+psycopg[binary]
+python-dotenv
+pwdlib[argon2]
+PyJWT
+python-multipart
+email-validator
+	\end{lstlisting}
+	
+	\subsection{Task B2 -- Start PostgreSQL and Configure Environment}
+	
+	We configured \texttt{docker-compose.yml} to launch PostgreSQL 16 bound to host port \texttt{5433} with persistent storage in the \texttt{lab03\_data} named volume:
+	
+	\begin{lstlisting}[caption=Task B2 -- docker-compose.yml configuration, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - lab03_data:/var/lib/postgresql/data
+volumes:
+  lab03_data:
+	\end{lstlisting}
+	
+	We configured environment variables for \texttt{parceldock} with \texttt{DEFAULT\_ROLE=student} and generated a cryptographically random 64-character hexadecimal \texttt{JWT\_SECRET} in the local \texttt{.env} file (excluded from version control by \texttt{.gitignore}), keeping placeholders in \texttt{.env.example}:
+	
+	\begin{lstlisting}[caption=Task B2 -- Environment variable template (.env.example), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+PROJECT_NAME=parceldock
+POSTGRES_USER=lab03_user
+POSTGRES_PASSWORD=replace_me
+POSTGRES_DB=lab03
+DATABASE_URL=postgresql+psycopg://lab03_user:replace_me@127.0.0.1:5433/lab03
+DEFAULT_ROLE=student
+JWT_SECRET=replace_me
+	\end{lstlisting}
+	
+	\begin{lstlisting}[language=bash, caption={Generating JWT\_SECRET, starting PostgreSQL, and checking readiness}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+python -c "import secrets; print(secrets.token_hex(32))"
+docker compose up -d
+docker compose exec db pg_isready -U lab03_user -d lab03
+	\end{lstlisting}
+	
+	The \texttt{.gitignore} file excludes sensitive environment files, virtual environments, and Python bytecode caches:
+	
+	\begin{lstlisting}[caption=Task B2 -- Ignored paths in .gitignore, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+.env
+.venv/
+__pycache__/
+*.pyc
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-1}
+		\caption{Common Guide Task B2 -- PostgreSQL container running on port 5433 and accepting connections.}
+		\label{fig:cg_task_b2}
+	\end{figure}
+	
+	\newpage
+	
+	\subsection{Task B3 -- Create Database and User Files}
+	
+	We configured \texttt{database.py} to load \texttt{DATABASE\_URL} via \texttt{python-dotenv}, initialize the SQLModel engine, create tables, and yield request-scoped database sessions:
+	
+	\begin{lstlisting}[language=Python, caption=Task B3 -- Database engine and session helper (database.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+import os
+from dotenv import load_dotenv
+from sqlmodel import SQLModel, Session, create_engine
+
+load_dotenv()
+engine = create_engine(os.environ["DATABASE_URL"], echo=False)
+
+def create_db_and_tables():
+    SQLModel.metadata.create_all(engine)
+
+def get_session():
+    with Session(engine) as session:
+        yield session
+	\end{lstlisting}
+	
+	In \texttt{models.py}, we defined the \texttt{User} table storing a unique indexed \texttt{email}, a salted Argon2 \texttt{password\_hash}, and a server-controlled \texttt{role}:
+	
+	\begin{lstlisting}[language=Python, caption=Task B3 -- User table model (models.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+from sqlmodel import SQLModel, Field
+
+class User(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    email: str = Field(index=True, unique=True)
+    password_hash: str
+    role: str
+	\end{lstlisting}
+	
+	In \texttt{schemas.py}, we created \texttt{UserCreate} (using \texttt{ConfigDict(extra="forbid")} so extra fields such as \texttt{role} are rejected with HTTP \texttt{422}), \texttt{UserPublic} (which omits \texttt{password\_hash}), and \texttt{Token}:
+	
+	\begin{lstlisting}[language=Python, caption=Task B3 -- User and token Pydantic schemas (schemas.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+class UserCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+class UserPublic(BaseModel):
+    id: int
+    email: str
+    role: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	COMMON GUIDE - PART C: PASSWORDS AND JWT
+	%----------------------------------------------------------------------------------------
+	\section{Common Guide -- Part C: Passwords and JWT}
+	
+	We implemented \texttt{auth.py} to handle one-way password hashing with \texttt{pwdlib}'s recommended Argon2 configuration and stateless authentication using HS256-signed JWTs. When a user logs in successfully, the server issues a token whose payload contains the user's ID (\texttt{sub}) and a 30-minute expiration timestamp (\texttt{exp}). Because a signed JWT is base64url-encoded and not encrypted, passwords or sensitive secrets are never placed inside the token payload.
+	
+	The \texttt{get\_current\_user} dependency extracts the bearer token via \texttt{OAuth2PasswordBearer(tokenUrl="login")}, verifies the signature and required \texttt{sub} and \texttt{exp} claims, and queries PostgreSQL for the live \texttt{User} record (ensuring the latest database \texttt{role} is always read). Missing, invalid, or expired tokens raise HTTP \texttt{401}.
+	
+	\begin{lstlisting}[language=Python, caption=Part C -- Password hashing and JWT verification (auth.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+import os
+from datetime import datetime, timedelta, timezone
+import jwt
+from pwdlib import PasswordHash
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from sqlmodel import Session
+from database import get_session
+from models import User
+
+hasher = PasswordHash.recommended()
+SECRET_KEY = os.environ["JWT_SECRET"]
+
+if len(SECRET_KEY) < 32 or SECRET_KEY == "replace_me":
+    raise ValueError("Generate a JWT secret first")
+
+ALGORITHM = "HS256"
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
+
+def hash_password(password: str) -> str:
+    return hasher.hash(password)
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    return hasher.verify(password, stored_hash)
+
+def create_access_token(user_id: int) -> str:
+    return jwt.encode({
+        "sub": str(user_id),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=30)
+    }, SECRET_KEY, algorithm=ALGORITHM)
+
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    session: Session = Depends(get_session)
+) -> User:
+    error = HTTPException(
+        401,
+        "Invalid or expired token",
+        headers={"WWW-Authenticate": "Bearer"}
+    )
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={"require": ["sub", "exp"]}
+        )
+        user_id = int(payload["sub"])
+    except (jwt.InvalidTokenError, ValueError, TypeError):
+        raise error
+
+    user = session.get(User, user_id)
+    if user is None:
+        raise error
+
+    return user
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	COMMON GUIDE - PART D: REGISTRATION, LOGIN AND A PROTECTED ROUTE
+	%----------------------------------------------------------------------------------------
+	\section{Common Guide -- Part D: Registration, Login and a Protected Route}
+	
+	In \texttt{main.py}, we validated \texttt{DEFAULT\_ROLE} at startup (requiring \texttt{"student"} or \texttt{"resident"}), initialized tables in the FastAPI \texttt{lifespan} handler, and implemented three core authentication endpoints:
+	
+	\begin{itemize}
+		\item \texttt{POST /register}: Normalizes the email (\texttt{strip().lower()}), hashes the password, assigns \texttt{DEFAULT\_ROLE}, catches \texttt{IntegrityError} on duplicate emails to return HTTP \texttt{409}, and returns \texttt{UserPublic} with HTTP \texttt{201}.
+		\item \texttt{POST /login}: Accepts \texttt{OAuth2PasswordRequestForm} form data (where \texttt{username} holds the user's email), verifies the password against \texttt{user.password\_hash}, raises HTTP \texttt{401} on failure, and returns a Bearer JWT.
+		\item \texttt{GET /me}: Injects \texttt{current\_user} via \texttt{Depends(get\_current\_user)} and returns the authenticated caller's \texttt{UserPublic} profile.
+	\end{itemize}
+	
+	\begin{lstlisting}[language=Python, caption={Part D -- Registration, login, and protected /me routes (main.py)}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+import os
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlmodel import Session, select
+from sqlalchemy.exc import IntegrityError
+from database import create_db_and_tables, get_session
+from auth import (hash_password, verify_password,
+                  create_access_token, get_current_user)
+from models import User
+from schemas import UserCreate, UserPublic, Token
+
+DEFAULT_ROLE = os.environ["DEFAULT_ROLE"]
+if DEFAULT_ROLE not in {"student", "resident"}:
+    raise ValueError("Invalid default role")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    yield
+
+app = FastAPI(lifespan=lifespan)
+
+@app.post("/register", response_model=UserPublic, status_code=201)
+def register(data: UserCreate, session: Session = Depends(get_session)):
+    user = User(
+        email=data.email.strip().lower(),
+        password_hash=hash_password(data.password),
+        role=DEFAULT_ROLE
+    )
+    session.add(user)
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(409, "Email already registered")
+
+    session.refresh(user)
+    return user
+
+@app.post("/login", response_model=Token)
+def login(
+    form: OAuth2PasswordRequestForm = Depends(),
+    session: Session = Depends(get_session)
+):
+    email = form.username.strip().lower()
+    user = session.exec(select(User).where(User.email == email)).first()
+
+    if user is None or not verify_password(form.password, user.password_hash):
+        raise HTTPException(
+            401,
+            "Invalid credentials",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    return {
+        "access_token": create_access_token(user.id),
+        "token_type": "bearer"
+    }
+
+@app.get("/me", response_model=UserPublic)
+def read_profile(current_user: User = Depends(get_current_user)):
+    return current_user
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	COMMON GUIDE - PART E: TEST THE AUTHENTICATION
+	%----------------------------------------------------------------------------------------
+	\section{Common Guide -- Part E: Test the Authentication}
+	
+	We launched the API server with \texttt{fastapi dev main.py} and opened Swagger UI at \texttt{http://127.0.0.1:8000/docs} to test the authentication flow:
+	
+	\begin{enumerate}
+		\item Called \texttt{POST /register} with \texttt{alice@example.com} and an 8+ character password, verifying HTTP \texttt{201} with only \texttt{id}, \texttt{email}, and \texttt{role} returned. Retried the same email to confirm HTTP \texttt{409} and submitted an extra \texttt{role} field with a new email to confirm HTTP \texttt{422}.
+		\item Called \texttt{POST /login} with valid credentials to obtain a JWT access token (HTTP \texttt{200}) and tested an incorrect password to confirm HTTP \texttt{401}.
+		\item Called \texttt{GET /me} without an authorization header to verify HTTP \texttt{401}.
+		\item Used Swagger UI's \textbf{Authorize} dialog to authenticate with \texttt{alice@example.com} and verified \texttt{GET /me} returned HTTP \texttt{200} with Alice's ID and \texttt{student} role. Clicking \textbf{Logout} in Swagger clears the stored client token so accounts can be switched cleanly, without revoking the stateless JWT on the server.
+	\end{enumerate}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-2}
+		\caption{Common Guide Part E -- Registering alice@example.com via POST /register (201) and testing duplicate/extra-field rejections.}
+		\label{fig:cg_part_e_register}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-3}
+		\caption{Common Guide Part E -- Logging in via POST /login to obtain a JWT token and authorizing in Swagger UI.}
+		\label{fig:cg_part_e_login}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-4}
+		\caption{Common Guide Part E -- Calling GET /me unauthenticated (401) and authenticated with a Bearer token (200).}
+		\label{fig:cg_part_e_me}
+	\end{figure}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	COMMON GUIDE - PART F: APPLY ROLES AND OWNERSHIP
+	%----------------------------------------------------------------------------------------
+	\section{Common Guide -- Part F: Apply Roles and Ownership}
+	
+	Protected project routes attach \texttt{current\_user: User = Depends(get\_current\_user)} and apply two layers of authorization checks:
+	
+	\begin{itemize}
+		\item \textbf{Role check:} Verifies \texttt{current\_user.role} before executing privileged actions (e.g., restricting parcel creation, editing, and status updates to \texttt{"staff"} and returning HTTP \texttt{403} otherwise).
+		\item \textbf{Record lookup and ownership check:} Fetches the requested record first (returning HTTP \texttt{404} if absent) and checks ownership against \texttt{current\_user.id} (returning HTTP \texttt{403} when a student accesses another student's parcel).
+	\end{itemize}
+	
+	Table~\ref{tab:status_codes} summarizes the standard HTTP status codes enforced across all Lab 03 routes.
+	
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|}
+			\hline
+			\textbf{Status} & \textbf{Meaning} \\
+			\hline
+			401 & Missing or invalid credentials. \\
+			\hline
+			403 & Logged in, but not permitted. \\
+			\hline
+			404 & Record does not exist. \\
+			\hline
+			409 & Conflict (e.g., duplicate email or tracking number). \\
+			\hline
+			422 & Invalid request data. \\
+			\hline
+		\end{tabular}
+		\caption{HTTP status codes applied for authentication, authorization, and validation.}
+		\label{tab:status_codes}
+	\end{table}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PARCELDOCK - PART A: PREPARE THE PROJECT
+	%----------------------------------------------------------------------------------------
+	\section{ParcelDock -- Part A: Prepare the Project}
+	
+	\subsection{Task A1 -- Create the Parcel Table and Schemas}
+	
+	We appended the \texttt{Parcel} table to \texttt{models.py} while preserving the existing \texttt{User} class. Each parcel stores a unique indexed \texttt{tracking\_number}, \texttt{courier}, \texttt{description}, a foreign key \texttt{recipient\_id} referencing \texttt{user.id}, and a default \texttt{status} of \texttt{"registered"}. Upon restarting \texttt{fastapi dev main.py}, \texttt{create\_db\_and\_tables()} automatically creates the new table in PostgreSQL.
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Task A1 -- Parcel table definition (models.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+class Parcel(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    tracking_number: str = Field(index=True, unique=True)
+    courier: str
+    description: str
+    recipient_id: int = Field(foreign_key="user.id")
+    status: str = "registered"
+	\end{lstlisting}
+	
+	We also appended three strict Pydantic input schemas to \texttt{schemas.py} using \texttt{ConfigDict(extra="forbid")} and \texttt{Literal} validation on parcel status:
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Task A1 -- Parcel request schemas (schemas.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+from typing import Literal
+
+class ParcelCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tracking_number: str
+    courier: str
+    description: str
+    recipient_id: int
+
+class ParcelUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    courier: str
+    description: str
+
+class ParcelStatusUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["registered", "in_transit", "ready"]
+	\end{lstlisting}
+	
+	In \texttt{main.py}, we updated the model and schema imports to bring in \texttt{Parcel}, \texttt{ParcelCreate}, \texttt{ParcelUpdate}, and \texttt{ParcelStatusUpdate}:
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Task A1 -- Updated imports in main.py, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+from models import User, Parcel
+from schemas import (UserCreate, UserPublic, Token,
+                     ParcelCreate, ParcelUpdate, ParcelStatusUpdate)
+	\end{lstlisting}
+	
+	\subsection{Task A2 -- Prepare Three Test Accounts}
+	
+	We reused \texttt{alice@example.com} (Student A) and registered \texttt{bob@example.com} (Student B) and \texttt{priv1@example.com} (Staff) via \texttt{POST /register}. Because \texttt{/register} always assigns \texttt{DEFAULT\_ROLE=student} and no public role-promotion endpoint exists, we executed the supplied \texttt{seed.py} script from a second terminal with \texttt{PROJECT\_NAME=parceldock} to promote \texttt{priv1@example.com} directly in PostgreSQL without altering its password.
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Task A2 -- Role seeding script (seed.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+import os
+from sqlmodel import Session, select
+from database import engine
+from models import User
+
+PROJECT_NAME = os.environ["PROJECT_NAME"].lower()
+
+ROLE_MAPPING = {
+    "campuspulse": {
+        "priv1@example.com": "organizer",
+        "priv2@example.com": "organizer",
+    },
+    "civicfix": {
+        "priv1@example.com": "staff",
+    },
+    "peerboard": {
+        "priv1@example.com": "moderator",
+    },
+    "parceldock": {
+        "priv1@example.com": "staff",
+    },
+}
+
+if PROJECT_NAME not in ROLE_MAPPING:
+    raise ValueError("Invalid PROJECT_NAME")
+
+with Session(engine) as session:
+    for email, role in ROLE_MAPPING[PROJECT_NAME].items():
+        user = session.exec(
+            select(User).where(User.email == email)
+        ).first()
+
+        if user is None:
+            print(f"Account not found: {email}")
+            continue
+
+        user.role = role
+        session.add(user)
+        print(f"{email} -> {role}")
+
+    session.commit()
+
+print("Seeding completed.")
+	\end{lstlisting}
+	
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|l|}
+			\hline
+			\textbf{Email} & \textbf{Test Persona} & \textbf{Final Role} \\
+			\hline
+			\texttt{alice@example.com} & Student A & \texttt{student} \\
+			\hline
+			\texttt{bob@example.com} & Student B & \texttt{student} \\
+			\hline
+			\texttt{priv1@example.com} & Staff & \texttt{staff} \\
+			\hline
+		\end{tabular}
+		\caption{Test accounts registered and seeded for ParcelDock verification.}
+		\label{tab:test_accounts}
+	\end{table}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-5}
+		\caption{ParcelDock Task A2 -- Promoting priv1@example.com to staff using seed.py.}
+		\label{fig:pd_task_a2}
+	\end{figure}
+	
+	\newpage
+	
+	\subsection{Task A3 -- Create and List Parcels}
+	
+	We added the two guided parcel routes to \texttt{main.py}. In \texttt{POST /parcels}, only callers with \texttt{current\_user.role == "staff"} can register a parcel (others receive HTTP \texttt{403}); the route also verifies that \texttt{data.recipient\_id} refers to an existing user whose role is \texttt{"student"} (HTTP \texttt{404} otherwise) and handles duplicate tracking numbers with HTTP \texttt{409}. Unlike an author field, \texttt{recipient\_id} identifies the intended student recipient rather than the staff caller. In \texttt{GET /parcels}, staff members retrieve all parcels while students receive only parcels where \texttt{Parcel.recipient\_id == current\_user.id}.
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Task A3 -- Guided create and list parcel routes (main.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+@app.post("/parcels", response_model=Parcel, status_code=201)
+def create_parcel(
+    data: ParcelCreate,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    if current_user.role != "staff":
+        raise HTTPException(403, "Staff only")
+
+    recipient = session.get(User, data.recipient_id)
+    if recipient is None or recipient.role != "student":
+        raise HTTPException(404, "Student recipient not found")
+
+    record = Parcel(**data.model_dump())
+    session.add(record)
+
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(409, "Tracking number already used")
+
+    session.refresh(record)
+    return record
+
+@app.get("/parcels", response_model=list[Parcel])
+def list_parcels(
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    if current_user.role == "staff":
+        return session.exec(select(Parcel)).all()
+
+    if current_user.role == "student":
+        return session.exec(
+            select(Parcel).where(Parcel.recipient_id == current_user.id)
+        ).all()
+
+    raise HTTPException(403, "Forbidden")
+	\end{lstlisting}
+	
+	Authorized as staff, we registered a parcel for Student A using the test payload below (with Student A's actual \texttt{recipient\_id}) and verified \texttt{GET /parcels} across staff (all parcels), Student A (own parcel), and Student B (empty list on a fresh database), as well as verifying HTTP \texttt{403} when a student attempts \texttt{POST /parcels}:
+	
+	\begin{lstlisting}[caption=ParcelDock Task A3 -- Sample POST /parcels request payload, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+{
+  "tracking_number": "PKG-2027-0042",
+  "courier": "Campus Express",
+  "description": "Package containing textbooks",
+  "recipient_id": 1
+}
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-6}
+		\caption{ParcelDock Task A3 -- Staff creating parcel PKG-2027-0042 via POST /parcels (201) and student request rejected (403).}
+		\label{fig:pd_task_a3_post}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-7}
+		\caption{ParcelDock Task A3 -- Role-filtered GET /parcels output for staff, Student A, and Student B.}
+		\label{fig:pd_task_a3_get}
+	\end{figure}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PARCELDOCK - PART B: IMPLEMENT THREE ROUTES
+	%----------------------------------------------------------------------------------------
+	\section{ParcelDock -- Part B: Implement Three Routes}
+	
+	To avoid repeating lookup and persistence boilerplate across the three independent routes in \texttt{main.py}, we extracted two internal helper functions: \texttt{\_get\_parcel\_or\_404} (which retrieves a parcel by primary key or raises HTTP \texttt{404}) and \texttt{\_save\_parcel} (which stages, commits, and refreshes the updated record).
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Part B -- Shared database helper functions (main.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+def _get_parcel_or_404(session: Session, parcel_id: int) -> Parcel:
+    record = session.get(Parcel, parcel_id)
+    if record is None:
+        raise HTTPException(404, "Parcel not found")
+
+    return record
+
+def _save_parcel(session: Session, record: Parcel) -> Parcel:
+    session.add(record)
+    session.commit()
+    session.refresh(record)
+
+    return record
+	\end{lstlisting}
+	
+	\subsection{Task B1 -- View an Individual Parcel (GET /parcels/\{parcel\_id\})}
+	
+	We implemented \texttt{read\_parcel} to retrieve the requested parcel via \texttt{\_get\_parcel\_or\_404} (returning HTTP \texttt{404} if missing). Staff callers may view any parcel, while students are permitted only if \texttt{record.recipient\_id == current\_user.id}. Any other caller (such as Student B requesting Student A's parcel) receives HTTP \texttt{403}.
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Task B1 -- View individual parcel route (main.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+@app.get("/parcels/{parcel_id}", response_model=Parcel)
+def read_parcel(
+    parcel_id: int,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    record = _get_parcel_or_404(session, parcel_id)
+    if current_user.role == "staff":
+        return record
+
+    if current_user.role == "student" and record.recipient_id == current_user.id:
+        return record
+
+    raise HTTPException(403, "Forbidden")
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-8}
+		\caption{ParcelDock Task B1 -- GET /parcels/\{parcel\_id\} returning 200 for Student A and 403 for Student B.}
+		\label{fig:pd_task_b1}
+	\end{figure}
+	
+	\newpage
+	
+	\subsection{Task B2 -- Edit Parcel Details (PUT /parcels/\{parcel\_id\})}
+	
+	We implemented \texttt{update\_parcel} so that only callers with \texttt{current\_user.role == "staff"} may edit parcel metadata (raising HTTP \texttt{403} otherwise). After retrieving the parcel via \texttt{\_get\_parcel\_or\_404}, only \texttt{courier} and \texttt{description} are updated from \texttt{ParcelUpdate}, leaving \texttt{tracking\_number}, \texttt{recipient\_id}, and \texttt{status} unchanged, and saving via \texttt{\_save\_parcel}.
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Task B2 -- Update parcel details route (main.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+@app.put("/parcels/{parcel_id}", response_model=Parcel)
+def update_parcel(
+    parcel_id: int,
+    data: ParcelUpdate,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    if current_user.role != "staff":
+        raise HTTPException(403, "Staff only")
+
+    record = _get_parcel_or_404(session, parcel_id)
+    record.courier = data.courier
+    record.description = data.description
+
+    return _save_parcel(session, record)
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-9}
+		\caption{ParcelDock Task B2 -- Staff updating courier and description via PUT /parcels/\{parcel\_id\} (200).}
+		\label{fig:pd_task_b2}
+	\end{figure}
+	
+	\subsection{Task B3 -- Change a Parcel's Status (POST /parcels/\{parcel\_id\}/status)}
+	
+	We implemented \texttt{update\_status} to restrict status changes to staff (HTTP \texttt{403} otherwise), look up the target parcel via \texttt{\_get\_parcel\_or\_404}, assign \texttt{record.status = data.status} from the validated \texttt{ParcelStatusUpdate} schema (\texttt{"registered"}, \texttt{"in\_transit"}, or \texttt{"ready"}), and save via \texttt{\_save\_parcel}. Strict state-machine transitions and pickup verification are deferred to subsequent labs.
+	
+	\begin{lstlisting}[language=Python, caption=ParcelDock Task B3 -- Update parcel status route (main.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+@app.post("/parcels/{parcel_id}/status", response_model=Parcel)
+def update_status(
+    parcel_id: int,
+    data: ParcelStatusUpdate,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    if current_user.role != "staff":
+        raise HTTPException(403, "Staff only")
+
+    record = _get_parcel_or_404(session, parcel_id)
+    record.status = data.status
+
+    return _save_parcel(session, record)
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-10}
+		\caption{ParcelDock Task B3 -- Student status change rejected (403) and staff updating status to ready (200).}
+		\label{fig:pd_task_b3}
+	\end{figure}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PARCELDOCK - PART C: TEST SIX SCENARIOS
+	%----------------------------------------------------------------------------------------
+	\section{ParcelDock -- Part C: Test Six Scenarios}
+	
+	Using the parcel created in Task A3 and switching accounts through Swagger UI's \textbf{Logout} and \textbf{Authorize} workflow, we test all six authorization and ownership scenarios summarized in Table~\ref{tab:six_scenarios}. In addition, \texttt{GET /parcels} is verified to return only the authenticated student's own parcels for students and all parcels for staff, while unauthenticated or invalid-token requests are rejected with HTTP \texttt{401} by \texttt{get\_current\_user}.
+	
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|c|c|}
+			\hline
+			\textbf{Test} & \textbf{Expected} & \textbf{Actual} \\
+			\hline
+			Staff registers a parcel for student A (Task A3) & 201 & \\
+			\hline
+			Student A views their parcel by ID & 200 & \\
+			\hline
+			Student B attempts to view A's parcel by ID & 403 & \\
+			\hline
+			Staff edits the parcel details & 200 & \\
+			\hline
+			Student A attempts to change parcel status & 403 & \\
+			\hline
+			Staff changes parcel status & 200 & \\
+			\hline
+		\end{tabular}
+		\caption{ParcelDock Part C -- Six verification scenarios and HTTP status tracking.}
+		\label{tab:six_scenarios}
+	\end{table}
+	
+	\bigskip
+	
+	%----------------------------------------------------------------------------------------
+	%	PARCELDOCK - PART D: SUBMIT
+	%----------------------------------------------------------------------------------------
+	\section{ParcelDock -- Part D: Submission Deliverables}
+	
+	The project workspace includes the completed source files (\texttt{main.py}, \texttt{auth.py}, \texttt{models.py}, \texttt{schemas.py}, \texttt{database.py}), configuration templates (\texttt{docker-compose.yml}, \texttt{requirements.txt}, \texttt{.env.example}, \texttt{.gitignore}), local seeding script (\texttt{seed.py}), and \texttt{README.md} documenting the test scenarios and observed HTTP status codes. Sensitive artifacts including \texttt{.env}, \texttt{.venv}, plaintext passwords, JWT tokens, and database backups are excluded from submission.
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	CONCLUSION
+	%----------------------------------------------------------------------------------------
+	\section{Conclusion}
+	
+	In this lab, we successfully secured the \textbf{ParcelDock} REST API with JWT authentication, role-based authorization, and record-level ownership using FastAPI, SQLModel, PostgreSQL, \texttt{pwdlib}, and \texttt{PyJWT}. We learned how to:
+	
+	\begin{itemize}
+		\item Hash user passwords with Argon2 and issue short-lived signed JWTs upon OAuth2 form-based login.
+		\item Authenticate protected routes with a reusable \texttt{get\_current\_user} dependency that validates token claims and resolves the caller from PostgreSQL.
+		\item Enforce server-assigned default roles on registration and restrict privileged parcel operations to \texttt{staff} users using HTTP \texttt{403} checks.
+		\item Enforce record ownership so students can list and inspect only parcels addressed to their own \texttt{user.id} while staff retain full visibility.
+		\item Validate input boundaries with strict Pydantic schemas (\texttt{extra="forbid"}) and verify expected \texttt{200}, \texttt{201}, \texttt{401}, \texttt{403}, \texttt{404}, \texttt{409}, and \texttt{422} responses in Swagger UI.
+	\end{itemize}
+	
+\end{document}

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.18)  24 NOV 2026 23:10
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.18)  1 DEC 2026 22:03
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1095,7 +1095,7 @@ LaTeX Info: Redefining \addtolength on input line 87.
 )
 \c@@todonotes@numberoftodonotes=\count348
 )
-(main.aux)
+No file main.aux.
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 63.
@@ -1116,7 +1116,7 @@ LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 63.
 LaTeX Font Info:    ... okay on input line 63.
 LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 63.
 LaTeX Font Info:    ... okay on input line 63.
- (C:\Program Files\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+(C:\Program Files\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count349
 \scratchdimen=\dimen279
@@ -1138,14 +1138,12 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 ))
 Package hyperref Info: Link coloring ON on input line 63.
- (main.out)
-(main.out)
 \@outlinefile=\write4
 \openout4 = `main.out'.
 
 \c@lstlisting=\count355
 Package babel Info: Main language set to 'english'.
-<./images/iut_logo.png, id=82, 248.93pt x 407.5225pt>
+<./images/iut_logo.png, id=6, 248.93pt x 407.5225pt>
 File: ./images/iut_logo.png Graphic file (type png)
 <use ./images/iut_logo.png>
 Package pdftex.def Info: ./images/iut_logo.png  used on input line 76.
@@ -1153,11 +1151,12 @@ Package pdftex.def Info: ./images/iut_logo.png  used on input line 76.
  [1
 
 {C:/Users/Jarif/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map} <./images/iut
-_logo.png>] (main.toc)
+_logo.png>]
+No file main.toc.
 \tf@toc=\write5
 \openout5 = `main.toc'.
 
- [1]
+[1]
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
 been already used, duplicate ignored
 <to be read again> 
@@ -1179,7 +1178,7 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.178 		\includegraphics[width=\textwidth]{img-1}
+l.176 		\includegraphics[width=\textwidth]{img-1}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
@@ -1187,11 +1186,17 @@ Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
 [2]
-Overfull \hbox (2.87962pt too wide) in paragraph at lines 185--185
+Overfull \hbox (2.87962pt too wide) in paragraph at lines 183--183
 []\OT1/cmr/bx/n/14.4 Task B3 -- Cre-ate Project Folder and In-stall Python
  []
 
-[3] [4] [5]
+[3] [4]
+Overfull \hbox (39.066pt too wide) in paragraph at lines 218--219
+\OT1/cmr/m/n/12 We con-fig-ured the database cre-den-tials lo-cally in \OT1/cmt
+t/m/n/12 .env \OT1/cmr/m/n/12 (re-plac-ing \OT1/cmtt/m/n/12 choose[]a[]password
+
+ []
+
 
 ! LaTeX Error: File `img-2' not found.
 
@@ -1199,23 +1204,23 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.250 		\includegraphics[width=\textwidth]{img-2}
+l.242 		\includegraphics[width=\textwidth]{img-2}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
 Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
-[6] (C:\Program Files\MiKTeX\tex/latex/listings\lstlang1.sty
+[5] (C:\Program Files\MiKTeX\tex/latex/listings\lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
-) [7] [8]
-Overfull \hbox (7.99532pt too wide) in paragraph at lines 308--309
+) [6] [7]
+Overfull \hbox (7.99532pt too wide) in paragraph at lines 296--297
 \OT1/cmr/m/n/12 a for-eign key \OT1/cmtt/m/n/12 recipient[]id \OT1/cmr/m/n/12 r
 ef-er-enc-ing \OT1/cmtt/m/n/12 user.id\OT1/cmr/m/n/12 , de-fault sta-tus \OT1/c
 mtt/m/n/12 "registered"\OT1/cmr/m/n/12 ,
  []
 
-[9] [10] [11]
+[8] [9]
 
 ! LaTeX Error: File `img-3' not found.
 
@@ -1223,15 +1228,15 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.388 		\includegraphics[width=\textwidth]{img-3}
+l.370 		\includegraphics[width=\textwidth]{img-3}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
 Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
-[12] [13]
-Overfull \hbox (1.23624pt too wide) in paragraph at lines 423--424
+[10] [11] [12]
+Overfull \hbox (1.23624pt too wide) in paragraph at lines 403--404
 \OT1/cmr/m/n/12 We im-ple-mented \OT1/cmtt/m/n/12 POST /users \OT1/cmr/m/n/12 t
 o cre-ate a new stu-dent user from \OT1/cmtt/m/n/12 UserCreate\OT1/cmr/m/n/12 ,
 
@@ -1244,20 +1249,20 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.441 		\includegraphics[width=\textwidth]{img-4}
+l.418 		\includegraphics[width=\textwidth]{img-4}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
 Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
-[14]
-Overfull \hbox (5.7991pt too wide) in paragraph at lines 452--453
+[13]
+Overfull \hbox (5.7991pt too wide) in paragraph at lines 429--430
 \OT1/cmr/m/n/12 We im-ple-mented \OT1/cmtt/m/n/12 POST /parcels \OT1/cmr/m/n/12
  to val-i-date that the ref-er-enced \OT1/cmtt/m/n/12 recipient[]id
  []
 
-[15]
+[14]
 
 ! LaTeX Error: File `img-5' not found.
 
@@ -1265,34 +1270,41 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.492 		\includegraphics[width=\textwidth]{img-5}
+l.466 		\includegraphics[width=\textwidth]{img-5}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
 Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
-[16] [17]
+[15] [16]
 LaTeX Font Info:    Trying to load font information for OMS+cmr on input line 4
-99.
+73.
  (C:\Program Files\MiKTeX\tex/latex/base\omscmr.fd
 File: omscmr.fd 2024/11/19 v2.5n Standard LaTeX font definitions
 )
 LaTeX Font Info:    Font shape `OMS/cmr/bx/n' in size <14.4> not available
-(Font)              Font shape `OMS/cmsy/b/n' tried instead on input line 499.
+(Font)              Font shape `OMS/cmsy/b/n' tried instead on input line 473.
 
-Overfull \hbox (32.3179pt too wide) in paragraph at lines 499--499
+Overfull \hbox (32.3179pt too wide) in paragraph at lines 473--473
 []\OT1/cmr/bx/n/14.4 Task E3 -- Get Par-cel by ID (GET /parcels/\OMS/cmsy/b/n/1
 4.4 f\OT1/cmr/bx/n/14.4 parcel[]id\OMS/cmsy/b/n/14.4 g\OT1/cmr/bx/n/14.4 ) 
  []
 
 LaTeX Font Info:    Trying to load font information for OMS+cmtt on input line 
-501.
-LaTeX Font Info:    No file OMScmtt.fd. on input line 501.
+475.
+LaTeX Font Info:    No file OMScmtt.fd. on input line 475.
 
 LaTeX Font Warning: Font shape `OMS/cmtt/m/n' undefined
 (Font)              using `OMS/cmsy/m/n' instead
-(Font)              for symbol `textbraceleft' on input line 501.
+(Font)              for symbol `textbraceleft' on input line 475.
+
+
+Overfull \hbox (69.11426pt too wide) in paragraph at lines 475--476
+\OT1/cmr/m/n/12 tro-duc-tory lab, we im-ple-mented \OT1/cmtt/m/n/12 GET /parcel
+s/\OMS/cmtt/m/n/12 f\OT1/cmtt/m/n/12 parcel[]id\OMS/cmtt/m/n/12 g \OT1/cmr/m/n/
+12 us-ing \OT1/cmtt/m/n/12 session.get(Parcel,
+ []
 
 
 ! LaTeX Error: File `img-6' not found.
@@ -1301,20 +1313,20 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.520 		\includegraphics[width=\textwidth]{img-6}
+l.491 		\includegraphics[width=\textwidth]{img-6}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
 Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
-[18]
-Overfull \hbox (15.76138pt too wide) in paragraph at lines 528--528
+[17]
+Overfull \hbox (15.76138pt too wide) in paragraph at lines 499--499
 []\OT1/cmr/bx/n/14.4 Task E4 -- Up-date Par-cel (PUT /parcels/\OMS/cmsy/b/n/14.
 4 f\OT1/cmr/bx/n/14.4 parcel[]id\OMS/cmsy/b/n/14.4 g\OT1/cmr/bx/n/14.4 ) 
  []
 
-[19]
+[18]
 
 ! LaTeX Error: File `img-7' not found.
 
@@ -1322,7 +1334,7 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.571 		\includegraphics[width=\textwidth]{img-7}
+l.539 		\includegraphics[width=\textwidth]{img-7}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
@@ -1330,9 +1342,9 @@ Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
 LaTeX Font Info:    Font shape `OMS/cmr/m/n' in size <12> not available
-(Font)              Font shape `OMS/cmsy/m/n' tried instead on input line 572.
-[20] [21]
-Overfull \hbox (39.21971pt too wide) in paragraph at lines 578--578
+(Font)              Font shape `OMS/cmsy/m/n' tried instead on input line 540.
+[19] [20]
+Overfull \hbox (39.21971pt too wide) in paragraph at lines 546--546
 []\OT1/cmr/bx/n/14.4 Task E5 -- Delete Par-cel (DELETE /parcels/\OMS/cmsy/b/n/1
 4.4 f\OT1/cmr/bx/n/14.4 parcel[]id\OMS/cmsy/b/n/14.4 g\OT1/cmr/bx/n/14.4 ) 
  []
@@ -1344,14 +1356,14 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.605 		\includegraphics[width=\textwidth]{img-8}
+l.571 		\includegraphics[width=\textwidth]{img-8}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
 Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
-[22] [23]
+[21] [22]
 
 ! LaTeX Error: File `img-9' not found.
 
@@ -1359,20 +1371,20 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.632 		\includegraphics[width=\textwidth]{img-9}
+l.598 		\includegraphics[width=\textwidth]{img-9}
                                                  
 I could not locate the file with any of these extensions:
 .pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps
 Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
-[24] [25]
-Overfull \hbox (1.46976pt too wide) in paragraph at lines 651--652
+[23] [24]
+Overfull \hbox (1.46976pt too wide) in paragraph at lines 617--618
 []\OT1/cmr/m/n/12 Verify API be-hav-ior and con-firm data dura-bil-ity across F
 astAPI restarts
  []
 
-[26] (main.aux)
+[25] (main.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-09-09>
@@ -1390,37 +1402,29 @@ Package rerunfilecheck Warning: File `main.out' has changed.
 (rerunfilecheck)                or use package `bookmark'.
 
 Package rerunfilecheck Info: Checksums for `main.out':
-(rerunfilecheck)             Before: 5C7439A28E23CCC924F34EEC445A7EB7;3969
+(rerunfilecheck)             Before: <no file>
 (rerunfilecheck)             After:  F7C1229DF6FADE36B82A5CB0194B757D;6839.
  ) 
 Here is how much of TeX's memory you used:
- 24914 strings out of 467310
- 459051 string characters out of 5412922
- 1341358 words of memory out of 5000000
- 53605 multiletter control sequences out of 15000+600000
- 637866 words of font info for 73 fonts, out of 8000000 for 9000
+ 24820 strings out of 467310
+ 457429 string characters out of 5412922
+ 1387898 words of memory out of 5000000
+ 53567 multiletter control sequences out of 15000+600000
+ 635011 words of font info for 63 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  107i,6n,108p,600b,2238s stack positions out of 10000i,1000n,20000p,200000b,200000s
-
-pdfTeX warning (dest): name{subsection.2.3} has been referenced but does not ex
-ist, replaced by a fixed one
-
-
-pdfTeX warning (dest): name{subsection.2.2} has been referenced but does not ex
-ist, replaced by a fixed one
-
- <C:\Users\Jarif\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm12
-00.pk> <C:\Users\Jarif\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\
-tctt1000.pk><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmbsy10.pfb
-><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Program
- Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmcsc10.pfb><C:/Program Files/MiKT
-eX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Program Files/MiKTeX/fonts/type
-1/public/amsfonts/cm/cmsy10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/ams
-fonts/cm/cmti12.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmt
-t10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
-Output written on main.pdf (28 pages, 311064 bytes).
+ <C:\Users\Jarif\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm
+1200.pk> <C:\Users\Jarif\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
+0\tctt1000.pk><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmbsy10.p
+fb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Progr
+am Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmcsc10.pfb><C:/Program Files/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Program Files/MiKTeX/fonts/ty
+pe1/public/amsfonts/cm/cmsy10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/a
+msfonts/cm/cmti12.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/c
+mtt10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
+Output written on main.pdf (27 pages, 293703 bytes).
 PDF statistics:
- 643 PDF objects out of 1000 (max. 8388607)
- 345 named destinations out of 1000 (max. 500000)
- 170 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 514 PDF objects out of 1000 (max. 8388607)
+ 304 named destinations out of 1000 (max. 500000)
+ 18 words of extra memory for PDF output out of 10000 (max. 10000000)
 
