@@ -1,0 +1,22 @@
+\babel@toc {english}{}\relax 
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Library Imports}{1}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Part A: Data}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Task 1 -- Load the Dataset}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Task 2 -- Visualize Each Feature Against Price}{2}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Task 3 -- Statistical Summary}{4}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Task 4 -- Split the Dataset}{4}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Part B: Preprocessing}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Task 5 -- Z-score Normalization}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Task 6 -- Add the Bias Term}{5}{subsection.3.2}%
+\contentsline {section}{\numberline {4}Part C: Gradient Descent}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Task 7 -- Cost Function}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Task 8 -- Implement Gradient Descent}{7}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Task 9 -- Run Gradient Descent}{9}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Task 10 -- Plot the Best-fit Line}{9}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Task 11 -- Compare Learning Rates}{11}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Part D: Validation of Results}{12}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Task 12 -- Compare with scikit-learn}{12}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Task 13 -- Regression Line Using a Numerical Method}{13}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Task 14 -- Cross-validation}{15}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Conclusion}{16}{section.6}%

@@ -82,8 +82,8 @@ anchorcolor = blue]{hyperref}
 		%----------------------------------------------------------------------------------------
 		
 		\HRule \\[0.4cm]
-		{ \huge \bfseries Lab 1}\\[0.4cm]
-		\large Building First REST API with FastAPI\\
+		{ \huge \bfseries Lab 2}\\[0.4cm]
+		\large Your First Database-Backed API (ParcelDock)\\
 		\HRule \\[1.5cm]
 		
 		%----------------------------------------------------------------------------------------
@@ -119,273 +119,327 @@ anchorcolor = blue]{hyperref}
 	%----------------------------------------------------------------------------------------
 	\section{Introduction}
 	
-	In this lab, we built a small web server and explored how clients communicate with servers using HTTP. We created a simple API for \textbf{E-Shop}, an e-commerce application using \textbf{Python} and the \textbf{FastAPI} framework. The lab covered creating routes that handle GET and POST requests, working with path parameters, query parameters, and JSON data, and testing API endpoints using FastAPI's interactive documentation.
+	In this lab, we began implementing \textbf{ParcelDock}, a campus residential-hall parcel tracking platform, using \textbf{Python}, \textbf{FastAPI}, \textbf{SQLModel}, and \textbf{PostgreSQL}. Instead of storing data in volatile in-memory Python lists, we persisted users, parcels, and parcel event history in a containerized PostgreSQL database managed with Docker Compose. The core deliverable consists of six REST endpoints: creating a user and performing the five CRUD operations on parcels, verified using FastAPI's interactive Swagger UI documentation.
 	
 	\subsection{Learning Outcomes}
 	
 	By the end of this lab, we should be able to:
 	
 	\begin{enumerate}
-		\item Explain the roles of a client, server, HTTP request, and HTTP response.
-		\item Set up and run a FastAPI development server.
-		\item Create routes that handle GET and POST requests.
-		\item Work with path parameters, query parameters, and JSON data.
-		\item Test API endpoints using FastAPI's interactive documentation.
-		\item Explain why data stored in a Python list disappears when a server restarts.
+		\item Explain the difference between a Python list and persistent database storage.
+		\item Start PostgreSQL using Docker Compose and connect FastAPI to it.
+		\item Define SQLModel tables with primary keys and foreign keys.
+		\item Use a database session to create, read, update, and delete records.
+		\item Test GET, POST, PUT, DELETE, and HTTP error responses in Swagger UI.
+		\item Verify that saved records remain available after restarting FastAPI.
 	\end{enumerate}
 	
 	\newpage
 	
 	%----------------------------------------------------------------------------------------
-	%	TASK A: GUIDED SETUP AND FIRST API
+	%	PART A: FROM LISTS TO DATABASE TABLES
 	%----------------------------------------------------------------------------------------
-	\section{Part A: Guided Setup and First API}
+	\section{Part A: From Lists to Database Tables}
 	
-	\subsection{Task A0 -- Check Python Installation}
+	\subsection{Task A1 -- In-Memory Lists vs. Persistent Storage}
 	
-	We verified that Python 3.10+ is installed and available from the terminal by running:
+	In Lab 1, \texttt{GET /products} returned an in-memory Python list and \texttt{POST} appended dictionaries directly to that list. Reviewing the limitations of in-memory storage highlighted two key issues:
 	
-	\begin{lstlisting}[language=bash, caption=Checking Python version, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-	python --version
-	\end{lstlisting}
+	\begin{enumerate}
+		\item \textbf{Restarting FastAPI:} Any record added to a Python list is stored in volatile RAM and is permanently lost once the FastAPI process stops or restarts.
+		\item \textbf{Multiple Server Processes:} Each server process maintains its own isolated memory space, so a separate process cannot read or modify another process's Python list.
+	\end{enumerate}
 	
-	\subsection{Task A1 -- Set Up Workspace}
+	Replacing Python lists with rows in a PostgreSQL database solves both problems by storing data persistently on disk and allowing shared access across restarts and server instances.
 	
-	We created a folder named \texttt{eshop-lab1}, set up a virtual environment, and installed FastAPI:
+	\bigskip
+	\bigskip
 	
-	\begin{lstlisting}[language=bash, caption=Setting up the workspace, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+	%----------------------------------------------------------------------------------------
+	%	PART B: INSTALL DOCKER AND SET UP POSTGRESQL
+	%----------------------------------------------------------------------------------------
+	\section{Part B: Install Docker and Set Up PostgreSQL}
+	
+	\subsection{Task B1 \& B2 -- Install and Verify Docker}
+	
+	We installed Docker Desktop and verified that both the Docker Engine and Docker Compose plugin were running properly from the terminal:
+	
+	\begin{lstlisting}[language=bash, caption=Verifying Docker and Docker Compose installation, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 		
-	python -m venv .venv
-	.venv\Scripts\Activate.ps1
-	python -m pip install "fastapi[standard]"
-		
-	\end{lstlisting}
-	
-	\vfill
-	
-	\subsection{Task A2 -- Create First Server}
-	
-	We created \texttt{main.py} with a root endpoint that returns a welcome message.
-	
-	\begin{lstlisting}[language=Python, caption=Task A2 -- First server endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-		
-	from fastapi import FastAPI, HTTPException
-		
-	app = FastAPI()
-		
-	@app.get("/")
-	def home():
-		return {"message": "Welcome to Server Programming, Jarif"}
-		
-	\end{lstlisting}
-	
-	The server was started using:
-	\begin{lstlisting}[language=bash, caption=Starting the development server, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-		
-	fastapi dev main.py
+		docker --version
+		docker compose version
+		docker info
+		docker run --rm hello-world
 		
 	\end{lstlisting}
 	
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=\textwidth]{img-1}
-		\caption{Task A2 -- Welcome message at the root endpoint.}
-		\label{fig:task_a2}
-	\end{figure}
-	
-	\bigskip
-	\bigskip
-	
-	%----------------------------------------------------------------------------------------
-	%	TASK B: ROUTES AND PARAMETERS
-	%----------------------------------------------------------------------------------------
-	\section{Part B: Routes and Parameters}
-	
-	\subsection{Task B1 -- Personalized Greeting}
-	
-	We created a GET endpoint \texttt{/hello/\{name\}} that accepts a name as a path parameter and returns a personalized greeting.
-	
-	\begin{lstlisting}[language=Python, caption=Task B1 -- Personalized greeting endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-		
-	@app.get("/hello/{name}")
-	def get_hello(name: str):
-		return {"message": f"Hello, {name}!"}
-		
-	\end{lstlisting}
-	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-2} 
-		\caption{Task B1 -- Personalized greeting endpoint output.}
-		\label{fig:task_b1}
-	\end{figure}
-	
-	\subsection{Task B2 -- Square of a Number}
-	
-	We created a GET endpoint \texttt{/square/\{number\}} that accepts an integer path parameter and returns the number along with its square.
-	
-	\begin{lstlisting}[language=Python, caption=Task B2 -- Square endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-		
-	@app.get("/square/{number}")
-	def get_square(number: int):
-		return {"number": number, "square": number * number}
-	\end{lstlisting}
-	
-	\begin{figure}[H]
-		\centering
-
-		\includegraphics[width=\textwidth]{img-3}
-		\caption{Task B2 -- Square endpoint output for a sample input.}
+		\caption{Task B2 -- Verifying Docker installation and running hello-world.}
 		\label{fig:task_b2}
 	\end{figure}
 	
-	\newpage
+	\vfill
 	
-	%----------------------------------------------------------------------------------------
-	%	TASK C: FIRST E-SHOP API
-	%----------------------------------------------------------------------------------------
-	\section{Part C: First E-Shop API}
+	\subsection{Task B3 -- Create Project Folder and Install Python Packages}
 	
-	We defined a product catalog stored in memory as a Python list with at least 10 entries:
+	We created the project folder for ParcelDock, set up and activated a virtual environment, and installed FastAPI, SQLModel, the PostgreSQL driver (\texttt{psycopg}), and \texttt{python-dotenv}:
 	
-	\begin{lstlisting}[language=Python, caption=Product catalog data, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+	\begin{lstlisting}[language=bash, caption=Setting up the virtual environment and installing packages, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 		
-	products = [
-		{"id": 1, "name": "Laptop", "price": 75000},
-		{"id": 2, "name": "Mouse", "price": 800},
-		{"id": 3, "name": "Keyboard", "price": 1500},
-		{"id": 4, "name": "Monitor", "price": 12000},
-		{"id": 5, "name": "Headphone", "price": 2500},
-		{"id": 6, "name": "Smartphone", "price": 35000},
-		{"id": 7, "name": "Tablet", "price": 22000},
-		{"id": 8, "name": "Printer", "price": 9500},
-		{"id": 9, "name": "Webcam", "price": 1800},
-		{"id": 10, "name": "USB Drive", "price": 700},
-	]
+		python -m venv .venv
+		.venv\Scripts\Activate.ps1
+		python -m pip install "fastapi[standard]" sqlmodel "psycopg[binary]" python-dotenv
+		
 	\end{lstlisting}
 	
-	\textbf{Note on code ordering:} In the actual \texttt{main.py} file, the endpoints for Tasks C1 and C2 are placed \emph{after} the endpoints for Tasks E1 and E2. This is because FastAPI matches routes in the order they are defined. If the parameterized route \texttt{/products/\allowbreak\{product\_id\}} were defined before \texttt{/products/\allowbreak search} and \texttt{/products/\allowbreak affordable}, it would capture the words ``search'' and ``affordable'' as product IDs and cause errors. By placing the fixed paths first, we avoid this routing conflict.
+	\subsection{Task B4 -- Describe the PostgreSQL Container}
 	
+	We created \texttt{docker-compose.yml} to define a PostgreSQL 16 container on port \texttt{5432} backed by a named volume (\texttt{postgres\_data}) so database files persist across container restarts.
+	
+	\begin{lstlisting}[caption=Task B4 -- docker-compose.yml configuration, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		services:
+		db:
+		image: postgres:16
+		environment:
+		POSTGRES_USER: ${POSTGRES_USER}
+		POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+		POSTGRES_DB: ${POSTGRES_DB}
+		ports:
+		- "5432:5432"
+		volumes:
+		- postgres_data:/var/lib/postgresql/data
+		
+		volumes:
+		postgres_data:
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	\subsection{Task B5 -- Add Credentials Configuration}
+	
+	We configured the database credentials in \texttt{.env} (excluded from version control via \texttt{.gitignore}) and provided a placeholder template in \texttt{.env.example}:
+	
+	\begin{lstlisting}[caption=Task B5 -- Environment variable template (.env.example), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		POSTGRES_USER=parceldock_user
+		POSTGRES_PASSWORD=choose_a_password
+		POSTGRES_DB=parceldock
+		DATABASE_URL=postgresql+psycopg://parceldock_user:choose_a_password@localhost:5432/parceldock
+		
+	\end{lstlisting}
+	
+	\subsection{Task B6 -- Start PostgreSQL and Check Status}
+	
+	We started the PostgreSQL container in detached mode and verified that the database service was ready to accept connections:
+	
+	\begin{lstlisting}[language=bash, caption=Task B6 -- Starting and verifying PostgreSQL, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		docker compose up -d
+		docker compose ps
+		docker compose logs --tail 20 db
+		docker compose exec db pg_isready -U parceldock_user -d parceldock
+		
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-2}
+		\caption{Task B6 -- PostgreSQL container running and accepting connections.}
+		\label{fig:task_b6}
+	\end{figure}
 	
 	\vfill
 	
-	\subsection{Task C1 -- List All Products}
+	\subsection{Task B7 -- Connect Python to PostgreSQL}
 	
-	We implemented a GET endpoint \texttt{/products} that returns the entire products list.
+	We created \texttt{database.py} to load \texttt{DATABASE\_URL} from \texttt{.env}, construct the SQLModel engine, initialize tables via \texttt{create\_db\_and\_tables()}, and yield per-request database sessions through \texttt{get\_session()}.
 	
-	\begin{lstlisting}[language=Python, caption=Task C1 -- List all products, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+	\begin{lstlisting}[language=Python, caption=Task B7 -- Database engine and session setup (database.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 		
-	@app.get("/products")
-	def get_products():
-		return {"list": products}
+		import os
+		from dotenv import load_dotenv
+		from sqlmodel import SQLModel, Session, create_engine
+		
+		load_dotenv()
+		
+		engine = create_engine(os.environ["DATABASE_URL"], echo=True)
+		
+		def create_db_and_tables():
+		SQLModel.metadata.create_all(engine)
+		
+		def get_session():
+		with Session(engine) as session:
+		yield session
+		
 	\end{lstlisting}
-	
-	\begin{figure}[H]
-		\centering
-
-		\includegraphics[width=25em, height=50em]{img-4} 
-		\caption{Task C1 -- Listing all products.}
-		\label{fig:task_c1}
-	\end{figure}
-	
-	\subsection{Task C2 -- Get Product by ID}
-	
-	We implemented a GET endpoint \texttt{/products/\{product\_id\}} that returns a single product by its ID, or a 404 error if not found.
-	
-	\begin{lstlisting}[language=Python, caption=Task C2 -- Get product by ID, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-		
-	@app.get("/products/{product_id}")
-	def get_product_by_id(product_id: int):
-		
-	for product in products:
-		if product["id"] == product_id: 
-			return product
-		
-	raise HTTPException(status_code=404, detail="Product not found")
-	\end{lstlisting}
-	
-	\begin{figure}[H]
-		\centering
-
-		\includegraphics[width=\textwidth]{img-5}  % Replace example-image with task_c2
-		\caption{Task C2 -- Fetching a product by its ID.}
-		\label{fig:task_c2}
-	\end{figure}
 	
 	\newpage
 	
 	%----------------------------------------------------------------------------------------
-	%	TASK D: ADDING PRODUCTS
+	%	PART C: CREATE SQLMODEL TABLES
 	%----------------------------------------------------------------------------------------
-	\section{Part D: Adding Products with POST}
+	\section{Part C: Create Your SQLModel Tables}
 	
-	\subsection{Task D1 -- Define the Request Body Model}
+	We created \texttt{models.py} to define the relational schema using SQLModel classes with primary keys, unique indexes, foreign keys, and UTC timestamp defaults.
 	
-	We defined a Pydantic model \texttt{ProductCreate} to validate incoming JSON data for creating new products.
+	\subsection{Task C1 -- Define the User Table}
 	
-	\begin{lstlisting}[language=Python, caption=Task D1 -- Pydantic model for product creation, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-	from pydantic import BaseModel
+	We defined the \texttt{User} table with an auto-generated primary key \texttt{id}, \texttt{name}, a unique indexed \texttt{email}, and a default \texttt{role} of \texttt{"student"}.
+	
+	\begin{lstlisting}[language=Python, caption=Task C1 -- User SQLModel table (models.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 		
-	class ProductCreate(BaseModel):
+		from datetime import datetime, timezone
+		from sqlmodel import SQLModel, Field
+		
+		class User(SQLModel, table=True):
+		id: int | None = Field(default=None, primary_key=True)
 		name: str
-		price: float
+		email: str = Field(index=True, unique=True)
+		role: str = "student"
+		
 	\end{lstlisting}
 	
-	\subsection{Task D2 -- POST Endpoint to Add a Product}
+	\subsection{Task C2 -- Define the Parcel Table}
 	
-	We implemented a POST endpoint \texttt{/addProduct} that accepts a JSON body, creates a new product with an auto-generated ID, appends it to the list, and returns the created product.
+	We defined the \texttt{Parcel} table containing a unique indexed \texttt{tracking\_number}, a foreign key \texttt{recipient\_id} referencing \texttt{user.id}, default status \texttt{"registered"}, nullable pickup-code fields reserved for future labs, and UTC timestamps for \texttt{created\_at} and \texttt{updated\_at}.
 	
-	\begin{lstlisting}[language=Python, caption=Task D2 -- Add product endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-	@app.post("/addProduct")
-	def insert_product(product: ProductCreate):
+	\begin{lstlisting}[language=Python, caption=Task C2 -- Parcel SQLModel table (models.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 		
-		new_product = {
-			"id": len(products) + 1,
-			"name": product.name,
-			"price": product.price
-		}
+		class Parcel(SQLModel, table=True):
+		id: int | None = Field(default=None, primary_key=True)
+		tracking_number: str = Field(index=True, unique=True)
+		courier: str
+		description: str
+		recipient_id: int = Field(foreign_key="user.id")
+		status: str = "registered"
+		pickup_code_hash: str | None = None
+		code_expires_at: datetime | None = None
+		created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+		updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 		
-		products.append(new_product)
-		return new_product
+	\end{lstlisting}
+	
+	\vfill
+	
+	\subsection{Task C3 -- Define the ParcelEvent Table}
+	
+	We defined the \texttt{ParcelEvent} table with foreign keys to \texttt{parcel.id} and \texttt{user.id} to record append-only parcel audit history in future labs.
+	
+	\begin{lstlisting}[language=Python, caption=Task C3 -- ParcelEvent SQLModel table (models.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		class ParcelEvent(SQLModel, table=True):
+		id: int | None = Field(default=None, primary_key=True)
+		parcel_id: int = Field(foreign_key="parcel.id")
+		actor_id: int = Field(foreign_key="user.id")
+		event_type: str
+		note: str
+		created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PART D: CONNECT FASTAPI TO THE TABLES
+	%----------------------------------------------------------------------------------------
+	\section{Part D: Connect FastAPI to the Tables}
+	
+	\subsection{Task D1 -- Start the App and Create Tables}
+	
+	In \texttt{main.py}, we configured a FastAPI \texttt{lifespan} handler to automatically create the PostgreSQL tables on startup and implemented \texttt{GET /parcels} to query all parcel records.
+	
+	\begin{lstlisting}[language=Python, caption=Task D1 -- App initialization and list parcels route (main.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		from contextlib import asynccontextmanager
+		from datetime import datetime, timezone
+		from fastapi import FastAPI, Depends, HTTPException
+		from sqlmodel import Session, select
+		from pydantic import BaseModel
+		
+		from database import create_db_and_tables, get_session
+		from models import User, Parcel, ParcelEvent
+		
+		@asynccontextmanager
+		async def lifespan(app: FastAPI):
+		create_db_and_tables()
+		yield
+		
+		app = FastAPI(lifespan=lifespan)
+		
+		@app.get("/parcels", response_model=list[Parcel])
+		def list_parcels(session: Session = Depends(get_session)):
+		return session.exec(select(Parcel)).all()
+		
+	\end{lstlisting}
+	
+	The development server was started using:
+	\begin{lstlisting}[language=bash, caption=Starting the FastAPI development server, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		fastapi dev main.py
+		
 	\end{lstlisting}
 	
 	\begin{figure}[H]
 		\centering
-
-		\includegraphics[width=\textwidth]{img-6}
-		\caption{Task D2 -- Adding a new product via POST request.}
-		\label{fig:task_d2}
+		\includegraphics[width=\textwidth]{img-3}
+		\caption{Task D1 -- Initial GET /parcels returning an empty list in Swagger UI.}
+		\label{fig:task_d1}
 	\end{figure}
 	
 	\bigskip
 	\bigskip
 	
-	%----------------------------------------------------------------------------------------
-	%	TASK E: FILTERING AND SEARCH
-	%----------------------------------------------------------------------------------------
-	\section{Part E: Filtering and Search}
+	\subsection{Task D2 -- Define Safe Request-Body Models}
 	
-	\subsection{Task E1 -- Search Products by Name}
+	We defined Pydantic request schemas \texttt{UserCreate} and \texttt{ParcelCreate} in \texttt{main.py} so clients cannot directly inject database IDs, statuses, pickup-code hashes, or timestamps.
 	
-	We implemented a GET endpoint \texttt{/products/search} that accepts a query parameter \texttt{name} and returns products whose names contain the supplied text, ignoring capitalization.
-	
-	\begin{lstlisting}[language=Python, caption=Task E1 -- Search by name, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-	@app.get("/products/search")
-	def search_by_name(name: str):
+	\begin{lstlisting}[language=Python, caption=Task D2 -- Pydantic request body schemas (main.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 		
-		ans = []
-		for product in products:
-			if name.lower() in product["name"].lower():
-				ans.append(product)
+		class UserCreate(BaseModel):
+		name: str
+		email: str
 		
-		return {"list": ans}
+		class ParcelCreate(BaseModel):
+		tracking_number: str
+		courier: str
+		description: str
+		recipient_id: int
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PART E: IMPLEMENT THE CORE API
+	%----------------------------------------------------------------------------------------
+	\section{Part E: Implement the Core API}
+	
+	\subsection{Task E1 -- Create User (POST /users)}
+	
+	We implemented \texttt{POST /users} to create a new student user from \texttt{UserCreate}, commit the record to PostgreSQL, refresh the generated ID, and return HTTP \texttt{201}.
+	
+	\begin{lstlisting}[language=Python, caption=Task E1 -- Create user endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		@app.post("/users", response_model=User, status_code=201)
+		def create_user(data: UserCreate,
+		session: Session = Depends(get_session)):
+		
+		user = User(name=data.name, email=data.email)
+		session.add(user)
+		session.commit()
+		session.refresh(user)
+		return user
+		
 	\end{lstlisting}
 	
 	\begin{figure}[H]
 		\centering
-
-		\includegraphics[width=\textwidth]{img-7} 
-		\caption{Task E1 -- Searching products by name.}
+		\includegraphics[width=\textwidth]{img-4}
+		\caption{Task E1 -- Creating a student user via POST /users.}
 		\label{fig:task_e1}
 	\end{figure}
 	
@@ -393,27 +447,191 @@ anchorcolor = blue]{hyperref}
 	\medskip
 	\smallskip
 	
-	\subsection{Task E2 -- Filter Products by Price}
+	\subsection{Task E2 -- Create Parcel (POST /parcels)}
 	
-	We implemented a GET endpoint \texttt{/products/affordable} that accepts a query parameter \texttt{max\_price} and returns products with prices less than or equal to the given value.
+	We implemented \texttt{POST /parcels} to validate that the referenced \texttt{recipient\_id} exists (returning HTTP \texttt{404} otherwise) and that the \texttt{tracking\_number} is not already registered (returning HTTP \texttt{409} on duplicates), before inserting the parcel with \texttt{status="registered"} and returning HTTP \texttt{201}.
 	
-	\begin{lstlisting}[language=Python, caption=Task E2 -- Filter by price, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-	@app.get("/products/affordable")
-	def filter_by_price(max_price: int):
-		ans = []
-		for product in products:
-			if product["price"] <= max_price:
-				ans.append(product)
+	\begin{lstlisting}[language=Python, caption=Task E2 -- Create parcel endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 		
-		return {"list": ans}
+		@app.post("/parcels", response_model=Parcel, status_code=201)
+		def create_parcel(data: ParcelCreate,
+		session: Session = Depends(get_session)):
+		
+		recipient = session.get(User, data.recipient_id)
+		if not recipient:
+		raise HTTPException(
+		status_code=404,
+		detail="Recipient not found")
+		
+		existing_parcel = session.exec(
+		select(Parcel).where(Parcel.tracking_number == data.tracking_number)
+		).first()
+		
+		if existing_parcel:
+		raise HTTPException(
+		status_code=409,
+		detail="Tracking number already exists")
+		
+		parcel = Parcel(
+		tracking_number=data.tracking_number,
+		courier=data.courier,
+		description=data.description,
+		recipient_id=data.recipient_id,
+		status="registered"
+		)
+		
+		session.add(parcel)
+		session.commit()
+		session.refresh(parcel)
+		return parcel
+		
 	\end{lstlisting}
 	
 	\begin{figure}[H]
 		\centering
-
-		\includegraphics[width=\textwidth]{img-8}  
-		\caption{Task E2 -- Filtering products by maximum price.}
+		\includegraphics[width=\textwidth]{img-5}
+		\caption{Task E2 -- Registering a new parcel via POST /parcels.}
 		\label{fig:task_e2}
+	\end{figure}
+	
+	\newpage
+	
+	\subsection{Task E3 -- Get Parcel by ID (GET /parcels/\{parcel\_id\})}
+	
+	We implemented \texttt{GET /parcels/\{parcel\_id\}} using \texttt{session.get(Parcel, parcel\_id)} to fetch a single parcel by primary key, returning HTTP \texttt{404} if no matching record exists.
+	
+	\begin{lstlisting}[language=Python, caption=Task E3 -- Get parcel by ID endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		@app.get("/parcels/{parcel_id}", response_model=Parcel)
+		def get_parcel(parcel_id: int,
+		session: Session = Depends(get_session)):
+		
+		parcel = session.get(Parcel, parcel_id)
+		if not parcel:
+		raise HTTPException(
+		status_code=404, detail="Parcel not found")
+		
+		return parcel
+		
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-6}
+		\caption{Task E3 -- Retrieving a single parcel by ID.}
+		\label{fig:task_e3}
+	\end{figure}
+	
+	\bigskip
+	\bigskip
+	
+	\subsection{Task E4 -- Update Parcel (PUT /parcels/\{parcel\_id\})}
+	
+	We implemented \texttt{PUT /parcels/\{parcel\_id\}} to verify that both the target parcel and new recipient exist (\texttt{404}) and that the updated tracking number does not collide with a different parcel (\texttt{409}). Only editable fields and \texttt{updated\_at} (current UTC time) are modified, preserving \texttt{status}, pickup-code fields, and \texttt{created\_at}.
+	
+	\begin{lstlisting}[language=Python, caption=Task E4 -- Update parcel endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		@app.put("/parcels/{parcel_id}", response_model=Parcel)
+		def update_parcel(parcel_id: int, data: ParcelCreate,
+		session: Session = Depends(get_session)):
+		
+		parcel = session.get(Parcel, parcel_id)
+		if not parcel:
+		raise HTTPException(
+		status_code=404, detail="Parcel not found")
+		
+		recipient = session.get(User, data.recipient_id)
+		if not recipient:
+		raise HTTPException(
+		status_code=404, detail="Recipient not found")
+		
+		existing_parcel = session.exec(
+		select(Parcel).where(Parcel.tracking_number == data.tracking_number)
+		).first()
+		
+		if existing_parcel and existing_parcel.id != parcel.id:
+		raise HTTPException(
+		status_code=409, detail="Tracking number belongs to a different parcel")
+		
+		parcel.tracking_number = data.tracking_number
+		parcel.courier = data.courier
+		parcel.description = data.description
+		parcel.recipient_id = data.recipient_id
+		parcel.updated_at = datetime.now(timezone.utc)
+		
+		session.add(parcel)
+		session.commit()
+		session.refresh(parcel)
+		return parcel
+		
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-7}
+		\caption{Task E4 -- Updating parcel details via PUT /parcels/\{parcel\_id\}.}
+		\label{fig:task_e4}
+	\end{figure}
+	
+	\newpage
+	
+	\subsection{Task E5 -- Delete Parcel (DELETE /parcels/\{parcel\_id\})}
+	
+	We implemented \texttt{DELETE /parcels/\{parcel\_id\}} to check whether the parcel exists (\texttt{404}) and block deletion with HTTP \texttt{409} if any \texttt{ParcelEvent} records exist for that parcel to preserve the audit trail. Otherwise, the record is deleted from PostgreSQL and a confirmation JSON message is returned.
+	
+	\begin{lstlisting}[language=Python, caption=Task E5 -- Delete parcel endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		@app.delete("/parcels/{parcel_id}")
+		def delete_parcel(parcel_id: int, session: Session = Depends(get_session)):
+		parcel = session.get(Parcel, parcel_id)
+		if not parcel:
+		raise HTTPException(status_code=404, detail="Parcel not found")
+		
+		events = session.exec(
+		select(ParcelEvent).where(ParcelEvent.parcel_id == parcel_id)
+		).all()
+		
+		if events:
+		raise HTTPException(status_code=409, detail="Cannot delete parcel with event history")
+		
+		session.delete(parcel)
+		session.commit()
+		return {"message": "Parcel deleted"}
+		
+	\end{lstlisting}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-8}
+		\caption{Task E5 -- Deleting a parcel via DELETE /parcels/\{parcel\_id\}.}
+		\label{fig:task_e5}
+	\end{figure}
+	
+	\bigskip
+	\bigskip
+	
+	%----------------------------------------------------------------------------------------
+	%	PART F: VERIFY API AND PERSISTENCE
+	%----------------------------------------------------------------------------------------
+	\section{Part F: Verify API and Persistence}
+	
+	All six routes and persistence behaviors were verified through Swagger UI at \texttt{http://127.0.0.1:8000/docs}:
+	
+	\begin{enumerate}
+		\item Created a student user and registered a parcel linked to that user's \texttt{id}.
+		\item Retrieved the full parcel list and individual parcel by ID, confirming \texttt{status="registered"}.
+		\item Updated the parcel's courier and description using \texttt{PUT} and confirmed the changes via \texttt{GET}.
+		\item Requested a nonexistent parcel ID and verified an HTTP \texttt{404 Not Found} response.
+		\item Attempted to register a duplicate \texttt{tracking\_number} and verified an HTTP \texttt{409 Conflict} response.
+		\item Deleted a parcel without event history and verified it was removed from subsequent queries.
+		\item Created a new parcel, stopped FastAPI with \texttt{Ctrl+C}, restarted the server, and confirmed the parcel remained persisted in PostgreSQL via the Docker named volume.
+	\end{enumerate}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{img-9}
+		\caption{Part F -- Confirming parcel persistence after restarting the FastAPI server.}
+		\label{fig:part_f}
 	\end{figure}
 	
 	\newpage
@@ -423,14 +641,14 @@ anchorcolor = blue]{hyperref}
 	%----------------------------------------------------------------------------------------
 	\section{Conclusion}
 	
-	In this lab, we successfully built a REST API for an E-Shop application using FastAPI. We learned how to:
+	In this lab, we successfully transitioned from in-memory Python lists to a persistent, PostgreSQL-backed REST API for the \textbf{ParcelDock} platform using FastAPI, SQLModel, and Docker Compose. We learned how to:
 	
 	\begin{itemize}
-		\item Set up a FastAPI development environment with a virtual environment.
-		\item Create GET endpoints with path parameters and query parameters.
-		\item Create a POST endpoint that accepts JSON request bodies validated by Pydantic models.
-		\item Handle errors using \texttt{HTTPException} for cases like missing products.
-		\item Manage route ordering to prevent parameterized routes from capturing fixed path segments.
+		\item Run PostgreSQL inside a Docker container with a named volume for persistent storage.
+		\item Configure environment variables and connect FastAPI to PostgreSQL using SQLModel engines and request-scoped sessions.
+		\item Model relational tables (\texttt{User}, \texttt{Parcel}, and \texttt{ParcelEvent}) with primary keys, unique constraints, and foreign keys.
+		\item Implement full CRUD operations (\texttt{GET}, \texttt{POST}, \texttt{PUT}, and \texttt{DELETE}) alongside safe Pydantic request schemas and proper HTTP status codes (\texttt{201}, \texttt{404}, \texttt{409}).
+		\item Verify API behavior and confirm data durability across FastAPI restarts in Swagger UI.
 	\end{itemize}
 	
 \end{document}

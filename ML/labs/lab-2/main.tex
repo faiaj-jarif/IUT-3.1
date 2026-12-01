@@ -1,0 +1,522 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Islamic University of Technology (IUT) Assignment Title Page 
+% LaTeX Template
+% Version 1.0 (13/11/23)
+%
+% This template has been modified from:
+% https://www.overleaf.com/latex/templates/uppsala-university-template/jvjprsfnzgbj
+%
+% Original author:
+% WikiBooks (http://en.wikibooks.org/wiki/LaTeX/Title_Creation)
+% Modified by Ishmam Tashdeed to fit IUT
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+
+\documentclass[12pt]{article}
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage{amsmath}
+\usepackage{lipsum}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[colorlinks = true,
+linkcolor = blue,
+urlcolor  = blue,
+citecolor = blue,
+anchorcolor = blue]{hyperref}
+\usepackage{listings}
+\setlength{\marginparwidth}{2cm}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+	backgroundcolor=\color{backcolour},   
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{magenta},
+	numberstyle=\tiny\color{codegray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breakatwhitespace=false,         
+	breaklines=true,                 
+	captionpos=b,                    
+	keepspaces=true,                 
+	numbers=left,                    
+	numbersep=5pt,                  
+	showspaces=false,                
+	showstringspaces=false,
+	showtabs=false,                  
+	tabsize=2
+}
+
+\lstset{style=mystyle}
+\graphicspath{ {./images/} }
+
+\begin{document}
+	
+	\begin{titlepage}
+		
+		\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+		
+		\center
+		
+		%----------------------------------------------------------------------------------------
+		%	HEADING SECTIONS
+		%----------------------------------------------------------------------------------------
+		
+		\vspace*{1.5cm}
+		\textsc{\LARGE Islamic University of Technology}\\[1.5cm]
+		\textsc{\Large Machine Learning Lab}\\[0.5cm]
+		\textsc{\large CSE 4554}\\[1.5cm]
+		
+		%----------------------------------------------------------------------------------------
+		%	TITLE SECTION
+		%----------------------------------------------------------------------------------------
+		
+		\HRule \\[0.4cm]
+		{ \huge \bfseries Lab 2}\\[0.4cm]
+		\large Visualization, Preprocessing, and Linear Regression Modeling of a Dataset\\
+		\HRule \\[2cm]
+		
+		%----------------------------------------------------------------------------------------
+		%	AUTHOR SECTION
+		%----------------------------------------------------------------------------------------
+		
+		\begin{minipage}{0.4\textwidth}
+			\begin{centering} \large
+				\emph{Author:}\\
+				Mohammad Faiaj Jarif\\
+				230042152\\
+			\end{centering}
+		\end{minipage}\\[2.5cm]
+		
+		%----------------------------------------------------------------------------------------
+		%	DATE SECTION
+		%----------------------------------------------------------------------------------------
+		
+		{\large \today}\\[2cm]
+		
+		\vfill
+		
+	\end{titlepage}
+	
+	\pagenumbering{roman}
+	\tableofcontents
+	\newpage
+	\pagenumbering{arabic}
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	INTRODUCTION
+	%----------------------------------------------------------------------------------------
+	\section{Introduction}
+	
+	In this lab, we built a linear regression workflow in Python using NumPy, Pandas, Matplotlib, and scikit-learn on a synthetic house price dataset. We covered data loading, visualization, descriptive statistics, train-test splitting, Z-score normalization, batch gradient descent from scratch, learning rate comparison, and validation against scikit-learn, analytical formulas, the normal equation, and 5-fold cross-validation.
+	
+	\subsection{Library Imports}
+	
+	We imported the required Python libraries at the start of the notebook:
+	
+	\begin{lstlisting}[language=Python, caption={Library imports}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		import warnings
+		import numpy as np
+		import pandas as pd
+		import matplotlib.pyplot as plt
+		
+		from sklearn.model_selection import train_test_split, cross_val_score
+		from sklearn.linear_model import LinearRegression
+		from sklearn.metrics import mean_squared_error, r2_score
+		from sklearn.pipeline import make_pipeline
+		from sklearn.preprocessing import StandardScaler
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PART A: DATA
+	%----------------------------------------------------------------------------------------
+	\section{Part A: Data}
+	
+	\subsection{Task 1 -- Load the Dataset}
+	
+	\textbf{Objective:} Generate a synthetic dataset of 200 houses, save it as CSV and tab-separated text files, and load the headerless text file into a DataFrame.
+	
+	\textbf{Implementation:} Using seed \texttt{42}, we generated \texttt{HouseSize}, \texttt{Bedrooms}, and \texttt{Price} with Gaussian noise. We exported both files and reloaded the text file with \texttt{header=None} and explicit column names, producing a DataFrame of shape \texttt{(200, 3)}.
+	
+	\begin{lstlisting}[language=Python, caption={Task 1 -- Load the dataset}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		np.random.seed(42)
+		n_samples = 200
+		size = np.clip(np.random.normal(2000, 700, n_samples), 300, None)
+		bedrooms = np.random.randint(1, 6, n_samples)
+		price = size * 0.15 + bedrooms * 30 + np.random.normal(0, 50, n_samples) + 100
+		
+		data = pd.DataFrame({'HouseSize': size, 'Bedrooms': bedrooms, 'Price': price})
+		data.to_csv('house_price_data.csv', index=False)
+		data.to_csv('house_price_data.txt', sep='\t', index=False, header=False)
+		
+		df = pd.read_csv('house_price_data.txt', sep='\t', header=None,
+		names=['HouseSize', 'Bedrooms', 'Price'])
+		print(df.head())
+		
+	\end{lstlisting}
+	
+	\bigskip
+	
+	\subsection{Task 2 -- Visualize Each Feature Against Price}
+	
+	\textbf{Objective:} Create three scatter plots side by side: \texttt{HouseSize} vs. \texttt{Price}, \texttt{Bedrooms} vs. \texttt{Price}, and \texttt{HouseSize} vs. \texttt{Price} colored by \texttt{Bedrooms}.
+	
+	\textbf{Implementation:} We used \texttt{plt.subplots} to create three panels and added a colorbar to the third panel using the \texttt{c} parameter of \texttt{scatter}. \texttt{HouseSize} shows a stronger upward linear trend with \texttt{Price}, while the third plot reveals that for houses of similar size, more bedrooms correspond to higher prices.
+	
+	\begin{lstlisting}[language=Python, caption={Task 2 -- Feature scatter plots}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+		
+		axes[0].scatter(df['HouseSize'], df['Price'], s=12)
+		axes[0].set_title('HouseSize vs Price')
+		axes[0].set_xlabel('HouseSize')
+		axes[0].set_ylabel('Price')
+		
+		axes[1].scatter(df['Bedrooms'], df['Price'], s=12)
+		axes[1].set_title('Bedrooms vs Price')
+		axes[1].set_xlabel('Bedrooms')
+		axes[1].set_ylabel('Price')
+		
+		sc = axes[2].scatter(df['HouseSize'], df['Price'], c=df['Bedrooms'], s=12)
+		axes[2].set_title('HouseSize vs Price (by Bedrooms)')
+		axes[2].set_xlabel('HouseSize')
+		axes[2].set_ylabel('Price')
+		fig.colorbar(sc, ax=axes[2], label='Bedrooms')
+		
+		plt.tight_layout()
+		plt.show()
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	\subsection{Task 3 -- Statistical Summary}
+	
+	\textbf{Objective:} Compute the mean, median, standard deviation, and variance of \texttt{HouseSize} and \texttt{Bedrooms}.
+	
+	\textbf{Implementation:} We used Pandas' \texttt{agg} method on the two feature columns. \texttt{HouseSize} has a much larger standard deviation (about 640) than \texttt{Bedrooms} (about 1.5). This scale gap causes gradient descent with a single learning rate to zigzag and converge slowly or diverge.
+	
+	\begin{lstlisting}[language=Python, caption={Task 3 -- Statistical summary}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		stats = df[['HouseSize', 'Bedrooms']].agg(['mean', 'median', 'std', 'var'])
+		stats
+		
+	\end{lstlisting}
+	
+	\bigskip
+	
+	\subsection{Task 4 -- Split the Dataset}
+	
+	\textbf{Objective:} Split the data into 80\% training and 20\% test sets before normalization.
+	
+	\textbf{Implementation:} We extracted feature matrix \texttt{X} and target \texttt{y} and called \texttt{train\_test\_split} with \texttt{test\_size=0.2} and \texttt{random\_state=42}, yielding 160 training samples and 40 test samples.
+	
+	\begin{lstlisting}[language=Python, caption={Task 4 -- Train-test split}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		X = df[['HouseSize', 'Bedrooms']].values
+		y = df['Price'].values
+		
+		X_train, X_test, y_train, y_test = train_test_split(
+		X, y, test_size=0.2, random_state=42
+		)
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PART B: PREPROCESSING
+	%----------------------------------------------------------------------------------------
+	\section{Part B: Preprocessing}
+	
+	\subsection{Task 5 -- Z-score Normalization}
+	
+	\textbf{Objective:} Normalize features using $z = (x - \mu)/\sigma$ with statistics computed from the training set only.
+	
+	\textbf{Implementation:} We wrote \texttt{z\_score\_normalize} to compute column-wise mean and standard deviation on \texttt{X\_train} and reuse those values to scale \texttt{X\_test}. Using the test set to compute statistics would cause data leakage from unseen data into the training process.
+	
+	\begin{lstlisting}[language=Python, caption={Task 5 -- Z-score normalization}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		def z_score_normalize(X, mean=None, std=None):
+		if mean is None:
+		mean = X.mean(axis=0)
+		if std is None:
+		std = X.std(axis=0)
+		
+		X_norm = (X - mean) / std
+		return X_norm, mean, std
+		
+		X_train_norm, mu, sigma = z_score_normalize(X_train)
+		X_test_norm, _, _ = z_score_normalize(X_test, mu, sigma)
+		
+	\end{lstlisting}
+	
+	\bigskip
+	
+	\subsection{Task 6 -- Add the Bias Term}
+	
+	\textbf{Objective:} Prepend a column of ones to the normalized feature matrices and define the linear hypothesis $h_\theta(X) = X\theta$.
+	
+	\textbf{Implementation:} We used \texttt{np.hstack} and \texttt{np.ones} to create \texttt{X\_train\_b} of shape \texttt{(160, 3)} and \texttt{X\_test\_b} of shape \texttt{(40, 3)}, while keeping the original normalized matrices intact for scikit-learn.
+	
+	\begin{lstlisting}[language=Python, caption={Task 6 -- Bias column and hypothesis function}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		X_train_b = np.hstack([np.ones((len(X_train_norm), 1)), X_train_norm])
+		X_test_b = np.hstack([np.ones((len(X_test_norm), 1)), X_test_norm])
+		
+		def hypothesis(X, theta):
+		return X.dot(theta)
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PART C: GRADIENT DESCENT
+	%----------------------------------------------------------------------------------------
+	\section{Part C: Gradient Descent}
+	
+	\subsection{Task 7 -- Cost Function}
+	
+	\textbf{Objective:} Implement the Mean Squared Error cost function $J(\theta) = \frac{1}{2m}\sum_{i=1}^{m}(h_\theta(x^{(i)}) - y^{(i)})^2$.
+	
+	\textbf{Implementation:} We reshaped \texttt{y} to a column vector, calculated the squared prediction errors, and scaled the sum by $1/(2m)$. At $\theta = 0$, the initial cost is approximately $1.3 \times 10^5$.
+	
+	\begin{lstlisting}[language=Python, caption={Task 7 -- Cost function}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		def cost_function(X, y, theta):
+		m = len(y)
+		predictions = X.dot(theta)
+		error = predictions - y.reshape(-1, 1)
+		return (1 / (2 * m)) * np.sum(error**2)
+		
+		print(cost_function(X_train_b, y_train, np.zeros((3, 1))))
+		
+	\end{lstlisting}
+	
+	\bigskip
+	
+	\subsection{Task 8 -- Implement Gradient Descent}
+	
+	\textbf{Objective:} Implement batch gradient descent to update all parameters simultaneously at each epoch.
+	
+	\textbf{Implementation:} Inside the loop, we compute predictions, residuals, and the vectorized gradient $\frac{1}{m}X^T(X\theta - y)$, then update \texttt{theta} and log the cost at each epoch.
+	
+	\begin{lstlisting}[language=Python, caption={Task 8 -- Gradient descent implementation}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		def gradient_descent(X, y, theta, learning_rate=0.1, num_epochs=200):
+		m = len(y)
+		J_history = []
+		y = y.reshape(-1, 1)
+		
+		for epoch in range(num_epochs):
+		predictions = X.dot(theta)
+		errors = predictions - y
+		gradient = (1 / m) * X.T.dot(errors)
+		theta = theta - learning_rate * gradient
+		
+		cost = cost_function(X, y, theta)
+		J_history.append(cost)
+		
+		if epoch % 20 == 0:
+		print(f"Epoch {epoch:3d} | Cost: {cost:.4f}")
+		
+		return theta, J_history
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	\subsection{Task 9 -- Run Gradient Descent}
+	
+	\textbf{Objective:} Train the model with learning rate $0.1$ for $200$ epochs starting from small random weights.
+	
+	\textbf{Implementation:} We initialized \texttt{theta\_init} with small random values and ran gradient descent until the cost settled near $1.3 \times 10^3$. Here, $\theta_1$ represents the expected change in \texttt{Price} for a one-standard-deviation increase in \texttt{HouseSize}, holding \texttt{Bedrooms} constant.
+	
+	\begin{lstlisting}[language=Python, caption={Task 9 -- Run gradient descent}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		np.random.seed(0)
+		theta_init = np.random.randn(3, 1) * 0.01
+		
+		theta, J_history = gradient_descent(X_train_b, y_train, theta_init)
+		print("theta:", theta.ravel())
+		
+	\end{lstlisting}
+	
+	\bigskip
+	
+	\subsection{Task 10 -- Plot the Best-fit Line}
+	
+	\textbf{Objective:} Plot the learned regression line of \texttt{Price} against \texttt{HouseSize} in original units with \texttt{Bedrooms} held at its mean.
+	
+	\textbf{Implementation:} We generated 100 evenly spaced house sizes, normalized them using \texttt{mu[0]} and \texttt{sigma[0]}, set normalized \texttt{Bedrooms} to zero, computed predictions with \texttt{theta}, and plotted the line over the training scatter points.
+	
+	\begin{lstlisting}[language=Python, caption={Task 10 -- Plot the best-fit line}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		sizes = np.linspace(X_train[:, 0].min(), X_train[:, 0].max(), 100)
+		sizes_norm = (sizes - mu[0]) / sigma[0]
+		bedrooms_norm = np.zeros_like(sizes_norm)
+		
+		line = theta[0, 0] + theta[1, 0] * sizes_norm + theta[2, 0] * bedrooms_norm
+		
+		plt.figure(figsize=(7, 4))
+		plt.scatter(X_train[:, 0], y_train, s=12, label='Training data')
+		plt.plot(sizes, line, color='red', label='Best-fit line (avg Bedrooms)')
+		plt.title('Best-fit Line: HouseSize vs Price')
+		plt.xlabel('HouseSize')
+		plt.ylabel('Price')
+		plt.legend()
+		plt.show()
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	\subsection{Task 11 -- Compare Learning Rates}
+	
+	\textbf{Objective:} Compare gradient descent convergence for learning rates $0.001$, $0.1$, and $2.5$ on a logarithmic cost axis.
+	
+	\textbf{Implementation:} We ran gradient descent from the same \texttt{theta\_init} for each learning rate and plotted all three cost curves together. At $\alpha = 0.001$, convergence is very slow due to tiny steps; at $\alpha = 0.1$, cost drops quickly and flattens smoothly; at $\alpha = 2.5$, the step size is too large and the cost diverges.
+	
+	\begin{lstlisting}[language=Python, caption={Task 11 -- Compare learning rates}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		learning_rates = [0.001, 0.1, 2.5]
+		histories = {}
+		
+		for lr in learning_rates:
+		_, cost_history = gradient_descent(
+		X_train_b, y_train, theta_init.copy(),
+		learning_rate=lr, num_epochs=200
+		)
+		histories[lr] = cost_history
+		
+		plt.figure(figsize=(7, 4))
+		for lr in learning_rates:
+		plt.plot(histories[lr], label=f'lr = {lr}')
+		
+		plt.yscale('log')
+		plt.title('Cost vs Epoch by Learning Rate')
+		plt.xlabel('Epoch')
+		plt.ylabel('Cost J(theta)')
+		plt.legend()
+		plt.show()
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	PART D: VALIDATION OF RESULTS
+	%----------------------------------------------------------------------------------------
+	\section{Part D: Validation of Results}
+	
+	\subsection{Task 12 -- Compare with scikit-learn}
+	
+	\textbf{Objective:} Compare gradient descent parameters, test MSE, and test $R^2$ against scikit-learn's \texttt{LinearRegression}.
+	
+	\textbf{Implementation:} We fitted \texttt{LinearRegression} on \texttt{X\_train\_norm} and compared test predictions with gradient descent. Both agree to about three decimal places; small differences arise because scikit-learn solves the exact least-squares problem directly while gradient descent runs for a finite 200 epochs. The high test $R^2$ shows the model explains most of the variance in unseen prices.
+	
+	\begin{lstlisting}[language=Python, caption={Task 12 -- Compare with scikit-learn}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		model = LinearRegression()
+		model.fit(X_train_norm, y_train)
+		y_pred = model.predict(X_test_norm)
+		
+		print("Scikit-learn Intercept:", model.intercept_)
+		print("Scikit-learn Coefs    :", model.coef_)
+		print("Scikit-learn MSE      :", mean_squared_error(y_test, y_pred))
+		print("Scikit-learn R2 score :", r2_score(y_test, y_pred))
+		
+		print("\n")
+		
+		y_pred_gd = X_test_b.dot(theta).ravel()
+		print("GD theta              :", theta.ravel())
+		print("GD MSE                :", mean_squared_error(y_test, y_pred_gd))
+		print("GD R2 score           :", r2_score(y_test, y_pred_gd))
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	\subsection{Task 13 -- Regression Line Using a Numerical Method}
+	
+	\textbf{Objective:} Compute simple linear regression parameters ($b_0, b_1$) for \texttt{Price} on \texttt{HouseSize} alone, and solve the multivariate normal equation on \texttt{X\_train\_b}.
+	
+	\textbf{Implementation:} In Part A, we computed $b_1 \approx 0.146$ and $b_0 \approx 203.1$ analytically and plotted the line. In Part B, we solved $(X^T X)\theta = X^T y$ using \texttt{np.linalg.solve}, matching gradient descent closely. The slope $b_1$ differs from $\theta_1$ because $b_1$ ignores \texttt{Bedrooms} and uses raw \texttt{HouseSize} units, whereas $\theta_1$ controls for \texttt{Bedrooms} on normalized coordinates.
+	
+	\begin{lstlisting}[language=Python, caption={Task 13 -- Analytical regression and normal equation}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		# Part A: Simple Linear Regression
+		x = X_train[:, 0]
+		y_t = y_train
+		mean_x = np.mean(x)
+		mean_y = np.mean(y_t)
+		
+		b1 = np.sum((x - mean_x) * (y_t - mean_y)) / np.sum((x - mean_x) ** 2)
+		b0 = mean_y - b1 * mean_x
+		print("b0, b1 =", b0, b1)
+		
+		plt.figure(figsize=(7, 4))
+		plt.scatter(x, y_t, s=12, label='Training data')
+		x_line = np.linspace(x.min(), x.max(), 100)
+		y_line = b0 + b1 * x_line
+		plt.plot(x_line, y_line, color='red', label='Regression line')
+		plt.title('HouseSize vs Price (Simple Linear Regression)')
+		plt.xlabel('HouseSize')
+		plt.ylabel('Price')
+		plt.legend()
+		plt.show()
+		
+		# Part B: Normal Equation
+		A = X_train_b.T.dot(X_train_b)
+		b_vec = X_train_b.T.dot(y_train.reshape(-1, 1))
+		theta_ne = np.linalg.solve(A, b_vec)
+		
+		print("Normal equation :", np.ravel(theta_ne))
+		print("Gradient descent:", theta.ravel())
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	\subsection{Task 14 -- Cross-validation}
+	
+	\textbf{Objective:} Evaluate the model with 5-fold cross-validation on the training set and report the mean and standard deviation of $R^2$.
+	
+	\textbf{Implementation:} We combined \texttt{StandardScaler} and \texttt{LinearRegression} inside a pipeline and evaluated it with \texttt{cross\_val\_score}. A small standard deviation across the five scores indicates stable generalization, and placing the scaler inside the pipeline prevents data leakage by fitting scaling statistics strictly on each fold's training split.
+	
+	\begin{lstlisting}[language=Python, caption={Task 14 -- 5-fold cross-validation}, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
+		
+		pipe = make_pipeline(StandardScaler(), LinearRegression())
+		scores = cross_val_score(pipe, X_train, y_train, cv=5, scoring='r2')
+		print(scores)
+		print("mean:", scores.mean(), " std:", scores.std())
+		
+	\end{lstlisting}
+	
+	\newpage
+	
+	%----------------------------------------------------------------------------------------
+	%	CONCLUSION
+	%----------------------------------------------------------------------------------------
+	\section{Conclusion}
+	
+	In this lab, we implemented a complete linear regression pipeline from data loading and Z-score normalization to vectorized batch gradient descent and model validation. Comparing our custom gradient descent implementation against scikit-learn, analytical simple linear regression, the normal equation, and 5-fold cross-validation confirmed both the correctness of our math and the importance of feature scaling, proper learning-rate selection, and leakage-free preprocessing.
+	
+\end{document}
