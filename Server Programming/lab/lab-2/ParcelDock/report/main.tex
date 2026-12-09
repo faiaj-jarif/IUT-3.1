@@ -83,7 +83,7 @@ anchorcolor = blue]{hyperref}
 		
 		\HRule \\[0.4cm]
 		{ \huge \bfseries Lab 2}\\[0.4cm]
-		\large Your First Database-Backed API (ParcelDock)\\
+		\large First Database-Backed API (ParcelDock)\\
 		\HRule \\[1.5cm]
 		
 		%----------------------------------------------------------------------------------------
@@ -119,7 +119,7 @@ anchorcolor = blue]{hyperref}
 	%----------------------------------------------------------------------------------------
 	\section{Introduction}
 	
-	In this lab, we began implementing \textbf{ParcelDock}, a campus residential-hall parcel tracking platform, using \textbf{Python}, \textbf{FastAPI}, \textbf{SQLModel}, and \textbf{PostgreSQL}. Instead of storing data in volatile in-memory Python lists, we persisted users, parcels, and parcel event history in a containerized PostgreSQL database managed with Docker Compose. The core deliverable consists of six REST endpoints: creating a user and performing the five CRUD operations on parcels, verified using FastAPI's interactive Swagger UI documentation.
+	In this lab, we began implementing \textbf{ParcelDock}, a parcel tracking platform, using \textbf{Python}, \textbf{FastAPI}, \textbf{SQLModel}, and \textbf{PostgreSQL}. Instead of storing data in volatile in-memory Python lists, we persisted users, parcels, and parcel event history in a containerized PostgreSQL database managed with Docker Compose. The core deliverable consists of six REST endpoints: creating a user and performing the five CRUD operations on parcels, verified using FastAPI's interactive Swagger UI documentation.
 	
 	\subsection{Learning Outcomes}
 	
@@ -141,9 +141,9 @@ anchorcolor = blue]{hyperref}
 	%----------------------------------------------------------------------------------------
 	\section{Part A: From Lists to Database Tables}
 	
-	\subsection{Task A1 -- In-Memory Lists vs. Persistent Storage}
+	\subsection{Task A1: In-Memory Lists vs. Persistent Storage}
 	
-	In Lab 1, \texttt{GET /products} returned an in-memory Python list and \texttt{POST /products} appended dictionaries directly to that list. Reviewing the limitations of in-memory storage highlighted two key issues:
+ 	Reviewing the limitations of in-memory storage highlighted two key issues:
 	
 	\begin{enumerate}
 		\item \textbf{Restarting FastAPI:} Any record added to a Python list is stored in volatile RAM and is permanently lost once the FastAPI process stops or restarts.
@@ -160,9 +160,9 @@ anchorcolor = blue]{hyperref}
 	%----------------------------------------------------------------------------------------
 	\section{Part B: Install Docker and Set Up PostgreSQL}
 	
-	\subsection{Task B1 \& B2 -- Install and Verify Docker}
+	\subsection{Task B1 \& B2: Install and Verify Docker}
 	
-	We verified WSL availability (\texttt{wsl --status}), installed Docker Desktop configured with the WSL 2 / Linux containers backend, and confirmed that both the Docker Engine and Docker Compose plugin were running properly from the terminal:
+	Installed Docker Desktop configured with the Linux containers backend, and confirmed that both the Docker Engine and Docker Compose plugin were running properly from the terminal:
 	
 	\begin{lstlisting}[language=bash, caption=Verifying Docker and Docker Compose installation, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 docker --version
@@ -171,26 +171,21 @@ docker info
 docker run --rm hello-world
 	\end{lstlisting}
 	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-1}
-		\caption{Task B2 -- Verifying Docker installation and running hello-world.}
-		\label{fig:task_b2}
-	\end{figure}
+	Running these commands confirmed both the Docker client and server engine details and printed \texttt{Hello from Docker!}.
 	
-	\vfill
+	\bigskip
 	
-	\subsection{Task B3 -- Create Project Folder and Install Python Packages}
+	\subsection{Task B3: Create Project Folder and Install Python Packages}
 	
 	We created the project folder for ParcelDock, set up and activated a virtual environment, and installed FastAPI, SQLModel, the PostgreSQL driver (\texttt{psycopg}), and \texttt{python-dotenv}:
 	
 	\begin{lstlisting}[language=bash, caption=Setting up the virtual environment and installing packages, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install "fastapi[standard]" sqlmodel "psycopg[binary]" python-dotenv
+python3 -m venv .venv
+source .venv/bin/Activate
+python3 -m pip install "fastapi[standard]" sqlmodel "psycopg[binary]" python-dotenv
 	\end{lstlisting}
 	
-	\subsection{Task B4 -- Describe the PostgreSQL Container}
+	\subsection{Task B4: Describe the PostgreSQL Container}
 	
 	We created \texttt{docker-compose.yml} to define a PostgreSQL 16 container on port \texttt{5432} backed by a named volume (\texttt{postgres\_data}) so database files persist across container restarts.
 	
@@ -213,9 +208,9 @@ volumes:
 	
 	\newpage
 	
-	\subsection{Task B5 -- Add Credentials Configuration}
+	\subsection{Task B5: Add Credentials Configuration}
 	
-	We configured the database credentials locally in \texttt{.env} (replacing \texttt{choose\_a\_password} with our chosen password and keeping real credentials out of version control and submissions) and provided the placeholder template in \texttt{.env.example}:
+	We configured our local database credentials in \texttt{.env} using a custom password (keeping real credentials out of version control and submissions) and provided the placeholder template in \texttt{.env.example}:
 	
 	\begin{lstlisting}[caption=Task B5 -- Environment variable template (.env.example), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 POSTGRES_USER=parceldock_user
@@ -224,7 +219,7 @@ POSTGRES_DB=parceldock
 DATABASE_URL=postgresql+psycopg://parceldock_user:choose_a_password@localhost:5432/parceldock
 	\end{lstlisting}
 	
-	\subsection{Task B6 -- Start PostgreSQL and Check Status}
+	\subsection{Task B6: Start PostgreSQL and Check Status}
 	
 	We started the PostgreSQL container in detached mode and verified that the database service was ready to accept connections:
 	
@@ -235,18 +230,11 @@ docker compose logs --tail 20 db
 docker compose exec db pg_isready -U parceldock_user -d parceldock
 	\end{lstlisting}
 	
-	Running \texttt{pg\_isready} confirmed that PostgreSQL was accepting connections. For container management, \texttt{docker compose stop}, \texttt{start}, and \texttt{down} preserve the named \texttt{postgres\_data} volume, whereas \texttt{docker compose down -v} is avoided so stored records are not deleted.
+	Running \texttt{pg\_isready} confirmed that PostgreSQL was accepting connections.
 	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-2}
-		\caption{Task B6 -- PostgreSQL container running and accepting connections.}
-		\label{fig:task_b6}
-	\end{figure}
+	\bigskip
 	
-	\vfill
-	
-	\subsection{Task B7 -- Connect Python to PostgreSQL}
+	\subsection{Task B7: Connect Python to PostgreSQL}
 	
 	We created \texttt{database.py} to load \texttt{DATABASE\_URL} from \texttt{.env}, construct the SQLModel engine, initialize tables via \texttt{create\_db\_and\_tables()}, and yield per-request database sessions through \texttt{get\_session()}.
 	
@@ -276,7 +264,7 @@ def get_session():
 	
 	We created \texttt{models.py} to define the relational schema using SQLModel classes with primary keys, unique indexes, foreign keys, and UTC timestamp defaults.
 	
-	\subsection{Task C1 -- Define the User Table}
+	\subsection{Task C1: Define the User Table}
 	
 	We defined the \texttt{User} table with an auto-generated primary key \texttt{id}, \texttt{name}, a unique indexed \texttt{email}, and a default \texttt{role} of \texttt{"student"}.
 	
@@ -291,9 +279,9 @@ class User(SQLModel, table=True):
     role: str = "student"
 	\end{lstlisting}
 	
-	\subsection{Task C2 -- Define the Parcel Table}
+	\subsection{Task C2: Define the Parcel Table}
 	
-	We defined the \texttt{Parcel} table containing a unique indexed \texttt{tracking\_number}, a foreign key \texttt{recipient\_id} referencing \texttt{user.id}, default status \texttt{"registered"}, nullable pickup-code fields (\texttt{pickup\_code\_hash} and \texttt{code\_expires\_at}) reserved for future labs and not exposed for client input, and UTC timestamps for \texttt{created\_at} and \texttt{updated\_at}.
+	We defined the \texttt{Parcel} table containing a unique indexed \texttt{tracking\_number}, a foreign key \texttt{recipient\_id} referencing \texttt{user.id}, default status \texttt{"registered"}, nullable pickup-code fields 
 	
 	\begin{lstlisting}[language=Python, caption=Task C2 -- Parcel SQLModel table (models.py), numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 class Parcel(SQLModel, table=True):
@@ -311,7 +299,7 @@ class Parcel(SQLModel, table=True):
 	
 	\vfill
 	
-	\subsection{Task C3 -- Define the ParcelEvent Table}
+	\subsection{Task C3: Define the ParcelEvent Table}
 	
 	We defined the \texttt{ParcelEvent} table with foreign keys to \texttt{parcel.id} and \texttt{user.id} to record append-only parcel audit history in future labs.
 	
@@ -332,7 +320,7 @@ class ParcelEvent(SQLModel, table=True):
 	%----------------------------------------------------------------------------------------
 	\section{Part D: Connect FastAPI to the Tables}
 	
-	\subsection{Task D1 -- Start the App and Create Tables}
+	\subsection{Task D1: Start the App and Create Tables}
 	
 	In \texttt{main.py}, we configured a FastAPI \texttt{lifespan} handler to automatically create the PostgreSQL tables on startup and implemented \texttt{GET /parcels} to query all parcel records.
 	
@@ -365,17 +353,10 @@ fastapi dev main.py
 	
 	Opening \texttt{http://127.0.0.1:8000/docs} and calling \texttt{GET /parcels} initially returned \texttt{[]} because the PostgreSQL tables had just been created on startup.
 	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-3}
-		\caption{Task D1 -- Initial GET /parcels returning an empty list in Swagger UI.}
-		\label{fig:task_d1}
-	\end{figure}
-	
 	\bigskip
 	\bigskip
 	
-	\subsection{Task D2 -- Define Safe Request-Body Models}
+	\subsection{Task D2: Define Safe Request-Body Models}
 	
 	We defined Pydantic request schemas \texttt{UserCreate} and \texttt{ParcelCreate} in \texttt{main.py} so clients cannot directly inject database IDs, statuses, pickup-code hashes, or timestamps.
 	
@@ -398,7 +379,7 @@ class ParcelCreate(BaseModel):
 	%----------------------------------------------------------------------------------------
 	\section{Part E: Implement the Core API}
 	
-	\subsection{Task E1 -- Create User (POST /users)}
+	\subsection{Task E1: Create User (POST /users)}
 	
 	We implemented \texttt{POST /users} to create a new student user from \texttt{UserCreate}, commit the record to PostgreSQL, refresh the generated ID, and return HTTP \texttt{201}. Because \texttt{User.email} is defined with a unique constraint, attempting to register a duplicate email is rejected at the database level (with dedicated HTTP \texttt{409} handling planned alongside authentication).
 	
@@ -413,18 +394,11 @@ def create_user(data: UserCreate,
     return user
 	\end{lstlisting}
 	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-4}
-		\caption{Task E1 -- Creating a student user via POST /users.}
-		\label{fig:task_e1}
-	\end{figure}
-	
 	\bigskip
 	\medskip
 	\smallskip
 	
-	\subsection{Task E2 -- Create Parcel (POST /parcels)}
+	\subsection{Task E2: Create Parcel (POST /parcels)}
 	
 	We implemented \texttt{POST /parcels} to validate that the referenced \texttt{recipient\_id} exists (returning HTTP \texttt{404} otherwise) and that the \texttt{tracking\_number} is not already registered (returning HTTP \texttt{409} on duplicates), before inserting the parcel with \texttt{status="registered"} and returning HTTP \texttt{201}.
 	
@@ -461,18 +435,11 @@ def create_parcel(data: ParcelCreate,
     return parcel
 	\end{lstlisting}
 	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-5}
-		\caption{Task E2 -- Registering a new parcel via POST /parcels.}
-		\label{fig:task_e2}
-	\end{figure}
-	
 	\newpage
 	
-	\subsection{Task E3 -- Get Parcel by ID (GET /parcels/\{parcel\_id\})}
+	\subsection{Task E3: Get Parcel by ID (GET /parcels/\{parcel\_id\})}
 	
-	While \texttt{GET /parcels} (implemented in Task D1) returns all parcels for this introductory lab, we implemented \texttt{GET /parcels/\{parcel\_id\}} using \texttt{session.get(Parcel, parcel\_id)} to fetch a single parcel by primary key, returning HTTP \texttt{404} if no matching record exists.
+	For this introductory lab, \texttt{GET /parcels} (Task D1) returns all parcels, whereas \texttt{GET /parcels/\{parcel\_id\}} uses \texttt{session.get(Parcel, parcel\_id)} to fetch a single parcel by primary key and returns HTTP \texttt{404} if no matching record exists.
 	
 	\begin{lstlisting}[language=Python, caption=Task E3 -- Get parcel by ID endpoint, numbers=none, frame=single, framesep=10pt, xleftmargin=1.5em, aboveskip=1.5em, abovecaptionskip=1em]
 @app.get("/parcels/{parcel_id}", response_model=Parcel)
@@ -486,17 +453,10 @@ def get_parcel(parcel_id: int,
     return parcel
 	\end{lstlisting}
 	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-6}
-		\caption{Task E3 -- Retrieving a single parcel by ID.}
-		\label{fig:task_e3}
-	\end{figure}
-	
 	\bigskip
 	\bigskip
 	
-	\subsection{Task E4 -- Update Parcel (PUT /parcels/\{parcel\_id\})}
+	\subsection{Task E4: Update Parcel (PUT /parcels/\{parcel\_id\})}
 	
 	We implemented \texttt{PUT /parcels/\{parcel\_id\}} to verify that both the target parcel and new recipient exist (\texttt{404}) and that the updated tracking number does not collide with a different parcel (\texttt{409}). Only editable fields and \texttt{updated\_at} (current UTC time) are modified, preserving \texttt{status}, pickup-code fields, and \texttt{created\_at}.
 	
@@ -534,16 +494,9 @@ def update_parcel(parcel_id: int, data: ParcelCreate,
     return parcel
 	\end{lstlisting}
 	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-7}
-		\caption{Task E4 -- Updating parcel details via PUT /parcels/\{parcel\_id\}.}
-		\label{fig:task_e4}
-	\end{figure}
-	
 	\newpage
 	
-	\subsection{Task E5 -- Delete Parcel (DELETE /parcels/\{parcel\_id\})}
+	\subsection{Task E5: Delete Parcel (DELETE /parcels/\{parcel\_id\})}
 	
 	We implemented \texttt{DELETE /parcels/\{parcel\_id\}} to check whether the parcel exists (\texttt{404}) and block deletion with HTTP \texttt{409} if any \texttt{ParcelEvent} records exist for that parcel to preserve the audit trail. Otherwise, the record is deleted from PostgreSQL and a confirmation JSON message is returned.
 	
@@ -566,13 +519,6 @@ def delete_parcel(parcel_id: int, session: Session = Depends(get_session)):
     return {"message": "Parcel deleted"}
 	\end{lstlisting}
 	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-8}
-		\caption{Task E5 -- Deleting a parcel via DELETE /parcels/\{parcel\_id\}.}
-		\label{fig:task_e5}
-	\end{figure}
-	
 	\bigskip
 	\bigskip
 	
@@ -592,13 +538,6 @@ def delete_parcel(parcel_id: int, session: Session = Depends(get_session)):
 		\item Deleted a parcel without event history and verified it was removed from subsequent queries.
 		\item Created a new parcel, stopped FastAPI with \texttt{Ctrl+C}, restarted the server, and confirmed the parcel remained persisted in PostgreSQL via the Docker named volume.
 	\end{enumerate}
-	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{img-9}
-		\caption{Part F -- Confirming parcel persistence after restarting the FastAPI server.}
-		\label{fig:part_f}
-	\end{figure}
 	
 	\newpage
 	
