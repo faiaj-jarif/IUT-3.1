@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Design Patterns Cheat Sheet</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa; --paper: #fff; --ink: #182235; --muted: #637086;
+  --line: #e2e7ef; --accent: #3157d5; --code: #f1f4f9;
+  --shadow: 0 12px 36px rgba(28,42,70,.08);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.7 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center;
+  justify-content: space-between; gap: 16px; padding: 12px max(20px, calc((100vw - 1040px)/2));
+  background: rgba(255,255,255,.9); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.brand { font-weight: 750; letter-spacing: -.02em; }
+.actions { display:flex; gap:8px; }
+button {
+  border: 1px solid var(--line); background: white; color: var(--ink);
+  border-radius: 9px; padding: 8px 12px; font: inherit; font-size: 13px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+main {
+  width: min(100% - 32px, 960px); margin: 38px auto 72px;
+  padding: clamp(22px, 5vw, 58px); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+}
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; letter-spacing: -.045em; margin: 0 0 32px; }
+h2 { margin: 46px 0 16px; padding-bottom: 9px; border-bottom: 1px solid var(--line);
+  font-size: 1.55rem; line-height: 1.3; letter-spacing: -.025em; scroll-margin-top: 85px; }
+h3 { margin: 26px 0 8px; font-size: 1.08rem; }
+p { margin: 10px 0 14px; }
+ul { padding-left: 1.4rem; }
+li { padding-left: 3px; margin: 5px 0; }
+strong { font-weight: 700; }
+a { color: var(--accent); }
+table { width:100%; border-collapse: collapse; margin: 20px 0 26px; font-size: .92rem; display:block; overflow-x:auto; }
+th, td { border: 1px solid var(--line); padding: 10px 12px; text-align:left; vertical-align:top; }
+th { background:#f1f4fa; font-weight:700; }
+tr:nth-child(even) td { background:#fbfcfe; }
+hr { border:0; border-top:1px solid var(--line); margin:42px 0; }
+code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size:.88em; }
+p code, li code, td code { background:var(--code); border:1px solid var(--line); padding:2px 5px; border-radius:5px; }
+.highlight { margin:18px 0 24px; border-radius:12px; overflow-x:auto; background:#f6f8fb; border:1px solid var(--line); }
+.highlight pre { margin:0; padding:20px; font:13px/1.65 "SFMono-Regular",Consolas,monospace; }
+.mermaid { margin:18px 0 26px; padding:20px; border:1px solid var(--line); border-radius:12px; background:#fbfcff; overflow-x:auto; text-align:center; }
+.mermaid svg { max-width:100%; height:auto; }
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+@media (max-width:600px) {
+  .topbar { padding:10px 14px; } .brand { font-size:13px; }
+  main { width:100%; margin:0; border-radius:0; border-left:0; border-right:0; padding:24px 18px 48px; }
+  table { font-size: .82rem; }
+}
+@media print {
+  body { background:white; } .topbar { display:none; }
+  main { width:100%; margin:0; padding:0; border:0; box-shadow:none; }
+  h2 { break-after:avoid; } pre, table { break-inside:avoid; }
+  .highlight, .mermaid { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+}
+</style>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'strict' });
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">DESIGN PATTERNS · CHEAT SHEET</div>
+  <div class="actions">
+    <button onclick="window.print()">Print / Save PDF</button>
+    <button onclick="document.documentElement.classList.toggle('wide')">Reading view</button>
+  </div>
+</header>
+<main>
+<h1>Design Patterns Cheat Sheet (Quiz 2 &amp; Lab Exam 1)</h1>
+<h2>UML Arrow Quick Reference (Quiz 2 Strict Grading)</h2>
+<table>
+<thead>
+<tr>
+  <th>Relationship</th>
+  <th>Meaning</th>
+  <th>Paper Drawing</th>
+  <th>Mermaid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Inheritance (<code>extends</code>)</strong></td>
+  <td>Child <em>is-a</em> Parent class</td>
+  <td>Solid line + <strong>hollow triangle</strong> (<code>──▷</code>)</td>
+  <td>`&lt;</td>
+</tr>
+<tr>
+  <td><strong>Implementation (<code>implements</code>)</strong></td>
+  <td>Class <em>implements</em> Interface</td>
+  <td>Dashed line + <strong>hollow triangle</strong> (<code>- -▷</code>)</td>
+  <td>`&lt;</td>
+</tr>
+<tr>
+  <td><strong>Aggregation (<code>has-a</code>)</strong></td>
+  <td>Class holds a reference to another</td>
+  <td>Solid line + <strong>hollow diamond</strong> (<code>◇──▶</code>)</td>
+  <td><code>o--&gt;</code></td>
+</tr>
+<tr>
+  <td><strong>Composition (<code>contains</code>)</strong></td>
+  <td>Container owns parts (strong <code>has-a</code>)</td>
+  <td>Solid line + <strong>filled diamond</strong> (<code>◆──▶</code>)</td>
+  <td><code>*--&gt;</code></td>
+</tr>
+<tr>
+  <td><strong>Dependency (<code>uses / creates</code>)</strong></td>
+  <td>Method temporarily uses or creates it</td>
+  <td>Dashed line + <strong>open arrow</strong> (<code>- -▶</code>)</td>
+  <td><code>..&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1. Strategy Pattern <em>(Behavioral)</em></h2>
+<h3>Explanation</h3>
+<p>Puts multiple interchangeable ways of doing the same job into separate classes behind one shared interface. The main class (<strong>Context</strong>) holds a reference to that interface so behaviors can be swapped at runtime without <code>if-else</code> chains.</p>
+<ul>
+<li><strong>Parts:</strong> <code>Strategy</code> (interface), <code>ConcreteStrategies</code> (algorithm classes), <code>Context</code> (holds and delegates to the strategy).</li>
+<li><strong>Spot it when:</strong> One task has multiple interchangeable rules/algorithms that can change at runtime.</li>
+</ul>
+<h3>Code (Java)</h3>
+<div class="highlight"><pre><span></span><span class="c1">// 1. Strategy Interface</span>
+<span class="kd">interface</span> <span class="nc">DiscountStrategy</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">price</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. Concrete Strategies</span>
+<span class="kd">class</span> <span class="nc">RegularPrice</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">DiscountStrategy</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">SeasonalDiscount</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">DiscountStrategy</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.80</span><span class="p">;</span><span class="w"> </span><span class="c1">// 20% off</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">FlatCouponDiscount</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">DiscountStrategy</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">FlatCouponDiscount</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. Context</span>
+<span class="kd">class</span> <span class="nc">Order</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">DiscountStrategy</span><span class="w"> </span><span class="n">discount</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Order</span><span class="p">(</span><span class="n">DiscountStrategy</span><span class="w"> </span><span class="n">discount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">discount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">discount</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setDiscount</span><span class="p">(</span><span class="n">DiscountStrategy</span><span class="w"> </span><span class="n">discount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">discount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">discount</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">finalPrice</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">basePrice</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">discount</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="n">basePrice</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 4. Usage</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Order</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Order</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SeasonalDiscount</span><span class="p">());</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">order</span><span class="p">.</span><span class="na">finalPrice</span><span class="p">(</span><span class="mi">100</span><span class="p">));</span><span class="w"> </span><span class="c1">// 80.0</span>
+
+<span class="w">        </span><span class="n">order</span><span class="p">.</span><span class="na">setDiscount</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">FlatCouponDiscount</span><span class="p">(</span><span class="mi">15</span><span class="p">));</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">order</span><span class="p">.</span><span class="na">finalPrice</span><span class="p">(</span><span class="mi">100</span><span class="p">));</span><span class="w"> </span><span class="c1">// 85.0</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<h3>Diagram</h3>
+<ul>
+<li><code>Order</code> <strong><code>◇──▶</code></strong> <code>DiscountStrategy</code> <em>(has-a — swaps strategy at runtime)</em></li>
+<li><code>RegularPrice</code>, <code>SeasonalDiscount</code>, <code>FlatCouponDiscount</code> <strong><code>- -▷</code></strong> <code>DiscountStrategy</code> <em>(implements)</em></li>
+</ul>
+<pre class="mermaid">classDiagram
+    class Order {
+        -DiscountStrategy discount
+        +setDiscount(DiscountStrategy)
+        +finalPrice(double) double
+    }
+    class DiscountStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +apply(double) double
+    }
+    class RegularPrice {
+        +apply(double) double
+    }
+    class SeasonalDiscount {
+        +apply(double) double
+    }
+    class FlatCouponDiscount {
+        +apply(double) double
+    }
+
+    Order o--&gt; DiscountStrategy : has-a
+    DiscountStrategy &lt;|.. RegularPrice : implements
+    DiscountStrategy &lt;|.. SeasonalDiscount : implements
+    DiscountStrategy &lt;|.. FlatCouponDiscount : implements
+
+</pre>
+<hr />
+<h2>2. Template Method Pattern <em>(Behavioral)</em></h2>
+<h3>Explanation</h3>
+<p>Locks the fixed step-by-step order of an algorithm inside a <code>final</code> method in an abstract base class, while letting subclasses fill in only the varying <code>abstract</code> steps. Subclasses cannot skip or reorder the workflow.</p>
+<ul>
+<li><strong>Parts:</strong> <code>Abstract Base Class</code> (contains <code>final</code> template method + shared concrete steps + <code>abstract</code> varying steps), <code>Concrete Subclasses</code> (override only varying steps).</li>
+<li><strong>Spot it when:</strong> Multiple classes share the exact same multi-step workflow, but a few individual steps differ.</li>
+</ul>
+<h3>Code (Java)</h3>
+<div class="highlight"><pre><span></span><span class="c1">// 1. Abstract Base Class</span>
+<span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ReportGenerator</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// Template Method: &#39;final&#39; locks the exact order of steps</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">generate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetchData</span><span class="p">();</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">formatted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">formatContent</span><span class="p">(</span><span class="n">data</span><span class="p">);</span>
+<span class="w">        </span><span class="n">saveReport</span><span class="p">(</span><span class="n">formatted</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Shared concrete steps</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">fetchData</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Sales: $5000&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">saveReport</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Saving -&gt; &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">content</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Varying step overridden by subclasses</span>
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">formatContent</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">rawData</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. Concrete Subclasses</span>
+<span class="kd">class</span> <span class="nc">PdfReportGenerator</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">ReportGenerator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">formatContent</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">rawData</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;[PDF Document] &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rawData</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">CsvReportGenerator</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">ReportGenerator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">formatContent</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">rawData</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;metric,value\n&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rawData</span><span class="p">.</span><span class="na">replace</span><span class="p">(</span><span class="s">&quot;: &quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;,&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. Usage</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ReportGenerator</span><span class="w"> </span><span class="n">pdf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PdfReportGenerator</span><span class="p">();</span>
+<span class="w">        </span><span class="n">pdf</span><span class="p">.</span><span class="na">generate</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">ReportGenerator</span><span class="w"> </span><span class="n">csv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">CsvReportGenerator</span><span class="p">();</span>
+<span class="w">        </span><span class="n">csv</span><span class="p">.</span><span class="na">generate</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<h3>Diagram</h3>
+<ul>
+<li><code>PdfReportGenerator</code>, <code>CsvReportGenerator</code> <strong><code>──▷</code></strong> <code>ReportGenerator</code> <em>(extends — solid line, no <code>has-a</code> arrow)</em></li>
+</ul>
+<pre class="mermaid">classDiagram
+    class ReportGenerator {
+        &lt;&lt;abstract&gt;&gt;
+        +generate() final
+        -fetchData()
+        -saveReport()
+        #formatContent(String)*
+    }
+    class PdfReportGenerator {
+        #formatContent(String)
+    }
+    class CsvReportGenerator {
+        #formatContent(String)
+    }
+
+    ReportGenerator &lt;|-- PdfReportGenerator : extends
+    ReportGenerator &lt;|-- CsvReportGenerator : extends
+
+</pre>
+<hr />
+<h2>3. Simple Factory Pattern <em>(Creational)</em></h2>
+<h3>Explanation</h3>
+<p>Moves object creation (<code>new</code>) into one dedicated factory class. The client passes an input parameter (e.g., a type string), and the factory decides which concrete class to instantiate and returns it behind a shared interface.</p>
+<ul>
+<li><strong>Parts:</strong> <code>Product</code> (interface), <code>ConcreteProducts</code> (created classes), <code>Factory</code> (central <code>create(...)</code> method), <code>Client</code>.</li>
+<li><strong>Spot it when:</strong> Objects must be instantiated dynamically from input strings, config values, or user choices without exposing <code>new</code> to the client.</li>
+</ul>
+<h3>Code (Java)</h3>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Supplier</span><span class="p">;</span>
+
+<span class="c1">// 1. Product Interface</span>
+<span class="kd">interface</span> <span class="nc">Notification</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. Concrete Products</span>
+<span class="kd">class</span> <span class="nc">EmailNotification</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Notification</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Email: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">message</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">SmsNotification</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Notification</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;SMS: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">message</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. Simple Factory (Map-based to avoid if-else chains)</span>
+<span class="kd">class</span> <span class="nc">NotificationFactory</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Supplier</span><span class="o">&lt;</span><span class="n">Notification</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">creators</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">NotificationFactory</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">creators</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">&quot;email&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">EmailNotification</span><span class="p">::</span><span class="k">new</span><span class="p">);</span>
+<span class="w">        </span><span class="n">creators</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">&quot;sms&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">SmsNotification</span><span class="p">::</span><span class="k">new</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Notification</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">channel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Supplier</span><span class="o">&lt;</span><span class="n">Notification</span><span class="o">&gt;</span><span class="w"> </span><span class="n">creator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">creators</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">channel</span><span class="p">.</span><span class="na">toLowerCase</span><span class="p">());</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">creator</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">&quot;Unknown channel: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">channel</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">creator</span><span class="p">.</span><span class="na">get</span><span class="p">();</span><span class="w"> </span><span class="c1">// Returns a fresh instance</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 4. Client</span>
+<span class="kd">class</span> <span class="nc">OrderService</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">NotificationFactory</span><span class="w"> </span><span class="n">factory</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">OrderService</span><span class="p">(</span><span class="n">NotificationFactory</span><span class="w"> </span><span class="n">factory</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">factory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">factory</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">confirmOrder</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">channel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Notification</span><span class="w"> </span><span class="n">notification</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">factory</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">channel</span><span class="p">);</span>
+<span class="w">        </span><span class="n">notification</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="s">&quot;Your order is confirmed!&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 5. Usage</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">OrderService</span><span class="w"> </span><span class="n">service</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">OrderService</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">NotificationFactory</span><span class="p">());</span>
+<span class="w">        </span><span class="n">service</span><span class="p">.</span><span class="na">confirmOrder</span><span class="p">(</span><span class="s">&quot;email&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">service</span><span class="p">.</span><span class="na">confirmOrder</span><span class="p">(</span><span class="s">&quot;sms&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<h3>Diagram</h3>
+<ul>
+<li><code>OrderService</code> <strong><code>◇──▶</code></strong> <code>NotificationFactory</code> <em>(has-a)</em></li>
+<li><code>NotificationFactory</code> <strong><code>- -▶</code></strong> <code>Notification</code> <em>(creates / returns)</em></li>
+<li><code>EmailNotification</code>, <code>SmsNotification</code> <strong><code>- -▷</code></strong> <code>Notification</code> <em>(implements)</em></li>
+</ul>
+<pre class="mermaid">classDiagram
+    class OrderService {
+        -NotificationFactory factory
+        +confirmOrder(String)
+    }
+    class NotificationFactory {
+        +create(String) Notification
+    }
+    class Notification {
+        &lt;&lt;interface&gt;&gt;
+        +send(String)
+    }
+    class EmailNotification {
+        +send(String)
+    }
+    class SmsNotification {
+        +send(String)
+    }
+
+    OrderService o--&gt; NotificationFactory : has-a
+    NotificationFactory ..&gt; Notification : creates
+    Notification &lt;|.. EmailNotification : implements
+    Notification &lt;|.. SmsNotification : implements
+
+</pre>
+<hr />
+<h2>4. Null Object Pattern <em>(Behavioral — Quiz 2)</em></h2>
+<h3>Explanation</h3>
+<p>Replaces <code>null</code> references with a real &quot;do-nothing&quot; object implementing the exact same interface as the real object. Clients call methods directly without scattering <code>if (x != null)</code> checks everywhere.</p>
+<ul>
+<li><strong>Parts:</strong> <code>Common Interface</code>, <code>Real Object</code> (does real work), <code>Null Object</code> (empty method body or safe neutral default), <code>Client</code>.</li>
+<li><strong>Spot it when:</strong> An optional dependency (logger, discount, guest user, empty handler) might be absent, and you want safe default behavior with zero null checks.</li>
+</ul>
+<h3>Code (Java)</h3>
+<div class="highlight"><pre><span></span><span class="c1">// 1. Common Interface</span>
+<span class="kd">interface</span> <span class="nc">Logger</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. Real Object</span>
+<span class="kd">class</span> <span class="nc">ConsoleLogger</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Logger</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;[LOG] &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">message</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. Null Object (safe do-nothing implementation)</span>
+<span class="kd">class</span> <span class="nc">NullLogger</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Logger</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Intentionally does nothing</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 4. Client (no null checks needed)</span>
+<span class="kd">class</span> <span class="nc">PaymentService</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Logger</span><span class="w"> </span><span class="n">logger</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">PaymentService</span><span class="p">(</span><span class="n">Logger</span><span class="w"> </span><span class="n">logger</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">logger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">logger</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">pay</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">logger</span><span class="p">.</span><span class="na">log</span><span class="p">(</span><span class="s">&quot;Starting payment of $&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="n">logger</span><span class="p">.</span><span class="na">log</span><span class="p">(</span><span class="s">&quot;Payment completed.&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 5. Usage</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">PaymentService</span><span class="w"> </span><span class="n">loud</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PaymentService</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ConsoleLogger</span><span class="p">());</span>
+<span class="w">        </span><span class="n">loud</span><span class="p">.</span><span class="na">pay</span><span class="p">(</span><span class="mf">50.0</span><span class="p">);</span><span class="w"> </span><span class="c1">// Prints logs</span>
+
+<span class="w">        </span><span class="n">PaymentService</span><span class="w"> </span><span class="n">silent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PaymentService</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">NullLogger</span><span class="p">());</span>
+<span class="w">        </span><span class="n">silent</span><span class="p">.</span><span class="na">pay</span><span class="p">(</span><span class="mf">50.0</span><span class="p">);</span><span class="w"> </span><span class="c1">// Runs safely, prints nothing</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<h3>Diagram</h3>
+<ul>
+<li><code>PaymentService</code> <strong><code>◇──▶</code></strong> <code>Logger</code> <em>(has-a — never directly knows about <code>NullLogger</code>)</em></li>
+<li><code>ConsoleLogger</code>, <code>NullLogger</code> <strong><code>- -▷</code></strong> <code>Logger</code> <em>(implements)</em></li>
+</ul>
+<pre class="mermaid">classDiagram
+    class PaymentService {
+        -Logger logger
+        +pay(double)
+    }
+    class Logger {
+        &lt;&lt;interface&gt;&gt;
+        +log(String)
+    }
+    class ConsoleLogger {
+        +log(String)
+    }
+    class NullLogger {
+        +log(String)
+    }
+
+    PaymentService o--&gt; Logger : has-a
+    Logger &lt;|.. ConsoleLogger : implements
+    Logger &lt;|.. NullLogger : implements
+
+</pre>
+<hr />
+<h2>5. Observer Pattern <em>(Behavioral — Quiz 2)</em></h2>
+<h3>Explanation</h3>
+<p>Allows one object (<strong>Subject</strong>) to maintain a list of dependent listeners (<strong>Observers</strong>) and automatically notify all of them whenever its state changes. Observers can subscribe or unsubscribe dynamically at runtime.</p>
+<ul>
+<li><strong>Parts:</strong> <code>Subject</code> (<code>subscribe</code>, <code>unsubscribe</code>, <code>notifyObservers</code>), <code>Observer Interface</code> (<code>update</code>), <code>Concrete Observers</code> (individual reactions).</li>
+<li><strong>Spot it when:</strong> A state change in one object must automatically trigger updates in multiple decoupled objects (alerts, feeds, displays, subscribers).</li>
+</ul>
+<h3>Code (Java)</h3>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="c1">// 1. Observer Interface</span>
+<span class="kd">interface</span> <span class="nc">PriceObserver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">onPriceChanged</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">newPrice</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. Concrete Observers</span>
+<span class="kd">class</span> <span class="nc">MobileAlert</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">PriceObserver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onPriceChanged</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">newPrice</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Mobile Alert: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">symbol</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; is now $&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">newPrice</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">TradingBot</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">PriceObserver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onPriceChanged</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">newPrice</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">newPrice</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">100.0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Trading Bot: Buying &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">symbol</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; at $&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">newPrice</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. Subject (Publisher)</span>
+<span class="kd">class</span> <span class="nc">StockTicker</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">PriceObserver</span><span class="o">&gt;</span><span class="w"> </span><span class="n">observers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="n">PriceObserver</span><span class="w"> </span><span class="n">observer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">observers</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">observer</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">unsubscribe</span><span class="p">(</span><span class="n">PriceObserver</span><span class="w"> </span><span class="n">observer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">observers</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">observer</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">updatePrice</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">newPrice</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">notifyObservers</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="n">newPrice</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">notifyObservers</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">newPrice</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">PriceObserver</span><span class="w"> </span><span class="n">observer</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">observers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">observer</span><span class="p">.</span><span class="na">onPriceChanged</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="n">newPrice</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 4. Usage</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">StockTicker</span><span class="w"> </span><span class="n">ticker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StockTicker</span><span class="p">();</span>
+<span class="w">        </span><span class="n">PriceObserver</span><span class="w"> </span><span class="n">alert</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">MobileAlert</span><span class="p">();</span>
+<span class="w">        </span><span class="n">PriceObserver</span><span class="w"> </span><span class="n">bot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TradingBot</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">ticker</span><span class="p">.</span><span class="na">subscribe</span><span class="p">(</span><span class="n">alert</span><span class="p">);</span>
+<span class="w">        </span><span class="n">ticker</span><span class="p">.</span><span class="na">subscribe</span><span class="p">(</span><span class="n">bot</span><span class="p">);</span>
+<span class="w">        </span><span class="n">ticker</span><span class="p">.</span><span class="na">updatePrice</span><span class="p">(</span><span class="s">&quot;ACME&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">95.50</span><span class="p">);</span><span class="w"> </span><span class="c1">// Both notified</span>
+
+<span class="w">        </span><span class="n">ticker</span><span class="p">.</span><span class="na">unsubscribe</span><span class="p">(</span><span class="n">bot</span><span class="p">);</span>
+<span class="w">        </span><span class="n">ticker</span><span class="p">.</span><span class="na">updatePrice</span><span class="p">(</span><span class="s">&quot;ACME&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">92.00</span><span class="p">);</span><span class="w"> </span><span class="c1">// Only MobileAlert notified</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<h3>Diagram</h3>
+<ul>
+<li><code>StockTicker</code> <strong><code>◇──▶</code></strong> <code>PriceObserver</code> *(has-a <code>0..*</code> list of observers)*</li>
+<li><code>MobileAlert</code>, <code>TradingBot</code> <strong><code>- -▷</code></strong> <code>PriceObserver</code> <em>(implements)</em></li>
+</ul>
+<pre class="mermaid">classDiagram
+    class StockTicker {
+        -List observers
+        +subscribe(PriceObserver)
+        +unsubscribe(PriceObserver)
+        +updatePrice(String, double)
+        -notifyObservers(String, double)
+    }
+    class PriceObserver {
+        &lt;&lt;interface&gt;&gt;
+        +onPriceChanged(String, double)
+    }
+    class MobileAlert {
+        +onPriceChanged(String, double)
+    }
+    class TradingBot {
+        +onPriceChanged(String, double)
+    }
+
+    StockTicker &quot;1&quot; o--&gt; &quot;0..*&quot; PriceObserver : notifies
+    PriceObserver &lt;|.. MobileAlert : implements
+    PriceObserver &lt;|.. TradingBot : implements
+
+</pre>
+<hr />
+<h2>6. Composite Pattern <em>(Structural — Quiz 2)</em></h2>
+<h3>Explanation</h3>
+<p>Treats a single item (<strong>Leaf</strong>) and a container holding multiple items (<strong>Composite</strong>) identically through one shared interface. Containers can hold leaves and other containers, creating a recursive tree hierarchy.</p>
+<ul>
+<li><strong>Parts:</strong> <code>Component</code> (shared interface), <code>Leaf</code> (single item), <code>Composite</code> (implements <code>Component</code> <strong>and</strong> holds a list of <code>Component</code>s).</li>
+<li><strong>Spot it when:</strong> You have nested part-whole trees (folders/files, boxes/products, zones/devices, menus/submenus) where one operation runs uniformly on a single item or a whole group.</li>
+</ul>
+<h3>Code (Java)</h3>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="c1">// 1. Component Interface</span>
+<span class="kd">interface</span> <span class="nc">FileSystemItem</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="nf">getSize</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. Leaf (single item)</span>
+<span class="kd">class</span> <span class="nc">FileItem</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">FileSystemItem</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sizeKB</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">FileItem</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sizeKB</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">sizeKB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sizeKB</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getSize</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">sizeKB</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. Composite (container holding leaves and/or nested composites)</span>
+<span class="kd">class</span> <span class="nc">Folder</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">FileSystemItem</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">FileSystemItem</span><span class="o">&gt;</span><span class="w"> </span><span class="n">children</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Folder</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">FileSystemItem</span><span class="w"> </span><span class="n">item</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">children</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">item</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">remove</span><span class="p">(</span><span class="n">FileSystemItem</span><span class="w"> </span><span class="n">item</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">children</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">item</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getSize</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">FileSystemItem</span><span class="w"> </span><span class="n">child</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">children</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">child</span><span class="p">.</span><span class="na">getSize</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 4. Usage</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">FileSystemItem</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FileItem</span><span class="p">(</span><span class="s">&quot;notes.txt&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
+<span class="w">        </span><span class="n">FileSystemItem</span><span class="w"> </span><span class="n">photo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FileItem</span><span class="p">(</span><span class="s">&quot;photo.jpg&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">150</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Folder</span><span class="w"> </span><span class="n">subFolder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Folder</span><span class="p">(</span><span class="s">&quot;Pictures&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">subFolder</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">photo</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Folder</span><span class="w"> </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Folder</span><span class="p">(</span><span class="s">&quot;Documents&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">root</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">notes</span><span class="p">);</span>
+<span class="w">        </span><span class="n">root</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">subFolder</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Single file: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">notes</span><span class="p">.</span><span class="na">getSize</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; KB&quot;</span><span class="p">);</span><span class="w"> </span><span class="c1">// 20 KB</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Whole folder: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">root</span><span class="p">.</span><span class="na">getSize</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; KB&quot;</span><span class="p">);</span><span class="w"> </span><span class="c1">// 170 KB</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<h3>Diagram <em>(Quiz 2 Arrow Warning!)</em></h3>
+<p><strong>TWO distinct arrows between <code>Folder</code> and <code>FileSystemItem</code>)</strong></p>
+<ul>
+<li><code>FileItem</code>, <code>Folder</code> <strong><code>- -▷</code></strong> <code>FileSystemItem</code> <em>(implements — a Folder <strong>is-a</strong> FileSystemItem)</em></li>
+<li><code>Folder</code> <strong><code>◆──▶</code></strong> <code>FileSystemItem</code> *(contains <code>0..*</code> — a Folder <strong>has-a</strong> list of FileSystemItems)*</li>
+</ul>
+<pre class="mermaid">classDiagram
+    class FileSystemItem {
+        &lt;&lt;interface&gt;&gt;
+        +getSize() int
+    }
+    class FileItem {
+        -int sizeKB
+        +getSize() int
+    }
+    class Folder {
+        -List children
+        +add(FileSystemItem)
+        +remove(FileSystemItem)
+        +getSize() int
+    }
+
+    FileSystemItem &lt;|.. FileItem : implements
+    FileSystemItem &lt;|.. Folder : implements
+    Folder &quot;1&quot; *--&gt; &quot;0..*&quot; FileSystemItem : contains
+
+</pre>
+<hr />
+<h2>7. Chain of Responsibility Pattern <em>(Behavioral — Quiz 2)</em></h2>
+<h3>Explanation</h3>
+<p>Passes a request along a sequence of handler objects. Each handler either processes the request or forwards it to the <code>next</code> handler in the chain. The sender only calls the first handler and does not know which one will finish the job.</p>
+<ul>
+<li><strong>Parts:</strong> <code>Abstract Handler</code> (holds <code>next</code> reference + <code>setNext()</code> + <code>handle()</code>), <code>Concrete Handlers</code> (process or forward), <code>Client</code> (chains handlers together).</li>
+<li><strong>Spot it when:</strong> Requests flow through sequential tiers (approval levels, support escalation, ATM cash dispensers, validation/middleware pipelines).</li>
+</ul>
+<h3>Code (Java)</h3>
+<div class="highlight"><pre><span></span><span class="c1">// 1. Abstract Handler</span>
+<span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Approver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="n">Approver</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Approver</span><span class="w"> </span><span class="nf">setNext</span><span class="p">(</span><span class="n">Approver</span><span class="w"> </span><span class="n">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">approve</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">next</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">next</span><span class="p">.</span><span class="na">approve</span><span class="p">(</span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Expense of $&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; rejected.&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. Concrete Handlers</span>
+<span class="kd">class</span> <span class="nc">TeamLead</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Approver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">approve</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">amount</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">500</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;TeamLead approved $&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">forward</span><span class="p">(</span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Manager</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Approver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">approve</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">amount</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">2000</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Manager approved $&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">forward</span><span class="p">(</span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Director</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Approver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">approve</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">amount</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">10000</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Director approved $&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">forward</span><span class="p">(</span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. Usage</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Approver</span><span class="w"> </span><span class="n">lead</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TeamLead</span><span class="p">();</span>
+<span class="w">        </span><span class="n">Approver</span><span class="w"> </span><span class="n">manager</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Manager</span><span class="p">();</span>
+<span class="w">        </span><span class="n">Approver</span><span class="w"> </span><span class="n">director</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Director</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">lead</span><span class="p">.</span><span class="na">setNext</span><span class="p">(</span><span class="n">manager</span><span class="p">).</span><span class="na">setNext</span><span class="p">(</span><span class="n">director</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">lead</span><span class="p">.</span><span class="na">approve</span><span class="p">(</span><span class="mi">300</span><span class="p">);</span><span class="w">   </span><span class="c1">// TeamLead</span>
+<span class="w">        </span><span class="n">lead</span><span class="p">.</span><span class="na">approve</span><span class="p">(</span><span class="mi">1500</span><span class="p">);</span><span class="w">  </span><span class="c1">// Manager</span>
+<span class="w">        </span><span class="n">lead</span><span class="p">.</span><span class="na">approve</span><span class="p">(</span><span class="mi">8000</span><span class="p">);</span><span class="w">  </span><span class="c1">// Director</span>
+<span class="w">        </span><span class="n">lead</span><span class="p">.</span><span class="na">approve</span><span class="p">(</span><span class="mi">25000</span><span class="p">);</span><span class="w"> </span><span class="c1">// Rejected</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+<h3>Diagram <em>(Quiz 2 Arrow Warning!)</em></h3>
+<p><strong>Inheritance + Self-looping <code>has-a</code></strong></p>
+<ul>
+<li><code>TeamLead</code>, <code>Manager</code>, <code>Director</code> <strong><code>──▷</code></strong> <code>Approver</code> <em>(extends — solid hollow triangle)</em></li>
+<li><code>Approver</code> <strong><code>◇──▶</code></strong> <code>Approver</code> <em>(self-association looping back to itself, labeled <code>next</code>)</em></li>
+</ul>
+<pre class="mermaid">classDiagram
+    class Approver {
+        &lt;&lt;abstract&gt;&gt;
+        #Approver next
+        +setNext(Approver) Approver
+        +approve(double)*
+        #forward(double)
+    }
+    class TeamLead {
+        +approve(double)
+    }
+    class Manager {
+        +approve(double)
+    }
+    class Director {
+        +approve(double)
+    }
+
+    Approver o--&gt; Approver : next (0..1)
+    Approver &lt;|-- TeamLead : extends
+    Approver &lt;|-- Manager : extends
+    Approver &lt;|-- Director : extends
+
+</pre>
+
+</main>
+</body>
+</html>
